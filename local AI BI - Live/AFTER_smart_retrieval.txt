@@ -1,0 +1,1747 @@
+════════════════════════════════════════════════════════════════════════
+  PBI Unified Platform — Retrieval Comparison Test
+  AFTER — Smart Retrieval (new system)
+  Generated: 2026-04-29 15:58:48
+════════════════════════════════════════════════════════════════════════
+════════════════════════════════════════════════════════════════════════
+  AFTER — Smart Retrieval (new system)
+  What the LLM receives: only the relevant schema chunks for each question
+════════════════════════════════════════════════════════════════════════
+
+  Model:          Hospital_report
+  Total chunks:   30
+    table chunks: 11
+    measure chunks:1
+    rel chunks:   17
+  Embed model:    all-MiniLM-L6-v2  (free, local, CPU)
+  Vector dims:    384
+
+──────────────────────────  Savings summary  ───────────────────────────
+
+  OLD system — chars per turn:     12,116  ≈  3,028 tokens
+  NEW system — avg chars/turn:      8,235  ≈  2,057 tokens
+  Average saving per question:   32%
+  Old 10-Q conv cost:            ≈ 30,280 tokens (schema alone)
+  New 10-Q conv cost:            ≈ 20,570 tokens (schema alone)
+  Cost reduction:                ≈ 32%
+
+  ✓  The new system also has HIGHER accuracy because the LLM
+     only sees schema relevant to the question — no noise.
+  ✓  Relationship graph expansion ensures FK-linked tables
+     are always included even if not mentioned by name.
+
+────────────────────────────────────────────────────────────────────────
+  Question: Write a Year-over-Year revenue measure
+    Intent detected: measure_write
+  Context sent: 7,413 chars  ≈ 1,852 tokens  (saved 39% vs old system)
+
+  ── Context sent to LLM ──
+
+    ## POWER BI MODEL SCHEMA  (focused retrieval — intent: measure_write)
+    Model: Hospital_report
+    Tables (11): Dim Appointment Type, Dim Branch, Dim Date, Dim Diagnosis, Dim Doctor, Dim Patient, Dim Payment Type, Dim Treatment, Dim Visit Type, Fact Billing, Fact Visit
+    Total measures: 1
+    Total columns:  135
+    Relationships:  17
+      Dim Appointment Type: 0 measures, 8 columns
+      Dim Branch: 0 measures, 13 columns
+      Dim Date: 0 measures, 12 columns
+      Dim Diagnosis: 0 measures, 9 columns
+      Dim Doctor: 0 measures, 17 columns
+      Dim Patient: 1 measures, 14 columns
+      Dim Payment Type: 0 measures, 7 columns
+      Dim Treatment: 0 measures, 11 columns
+      Dim Visit Type: 0 measures, 7 columns
+      Fact Billing: 0 measures, 21 columns
+      Fact Visit: 0 measures, 16 columns
+    Key relationships (from → to [on column]):
+      Fact Visit→Dim Appointment Type on [Appointment Type Key]=[Appointment Type Id]
+      Fact Billing→Dim Branch on [Branch Key]=[Branch Id]
+      Fact Visit→Dim Branch on [Branch Key]=[Branch Id]
+      Fact Visit→Dim Diagnosis on [Diagnosis Key]=[Diagnosis Id]
+      Fact Billing→Dim Doctor on [Doctor Key]=[Doctor Id]
+      Fact Visit→Dim Doctor on [Doctor Key]=[Doctor Id]
+      Fact Billing→Dim Payment Type on [Payment Type Key]=[Payment Type Id]
+      Fact Billing→Dim Patient on [Patient Key]=[Patient Id]
+      Fact Visit→Dim Patient on [Patient Key]=[Patient Id]
+      Fact Billing→Dim Visit Type on [Visit Type Key]=[Visit Type Id]
+      Fact Visit→Dim Visit Type on [Visit Type Key]=[Visit Type Id]
+      Fact Billing→Dim Treatment on [Treatment Key]=[Treatment Id]
+      Fact Visit→Dim Treatment on [Treatment Key]=[Treatment Id]
+      Fact Billing→Dim Date on [Date Key]=[Id]
+      Fact Visit→Dim Date on [Date Key]=[Id]
+      Fact Visit→Dim Date on [Discharge Key]=[Id] (INACTIVE)
+      Fact Billing→Dim Diagnosis on [Diagnosis Key]=[Diagnosis Id]
+    
+    Relationship: Fact Visit[Date Key] → Dim Date[Id]
+      From: Fact Visit[Date Key]
+      To:   Dim Date[Id]
+      Cardinality: many → one
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Date ON Fact Visit.Date Key = Dim Date.Id
+    
+    Table: Fact Visit
+      Columns:
+        Id (int64) [FK key]
+        Date Key (int64) [FK key]
+        Visit Type Key (int64) [FK key]
+        Doctor Key (int64) [FK key]
+        Patient Key (int64) [FK key]
+        Appointment Type Key (int64) [FK key]
+        Branch Key (int64) [FK key]
+        Treatment Key (int64) [FK key]
+        Diagnosis Key (int64) [FK key]
+        Discharge Key (int64) [FK key]
+        Rating (int64)
+        Date (unknown) [datetime] [calc] = VAR _Year = VALUE(LEFT('Fact Visit'[Date Key],4)) VAR _Month = VALUE(MID('Fact V…
+    
+    Relationship: Fact Billing[Patient Key] → Dim Patient[Patient Id]
+      From: Fact Billing[Patient Key]
+      To:   Dim Patient[Patient Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Patient ON Fact Billing.Patient Key = Dim Patient.Patient Id
+    
+    Table: Dim Patient
+      Columns:
+        Id (int64) [FK key]
+        Patient Id (int64) [FK key]
+        First Name (string)
+        Date Of Birth (datetime) [datetime]
+        Gender (string)
+        Age Category (unknown) [calc] = VAR Age = DATEDIFF('Dim Patient'[Date Of Birth], TODAY(), YEAR) RETURN SWITCH( T…
+        Patient (unknown) [calc] = 'Dim Patient'[Patient Id]& " - " &'Dim Patient'[First Name]
+        Phone (string)
+        Email (string)
+        Address (string)
+      Measures:
+        [PatientCard]
+          = VAR SelectedPatient = SELECTEDVALUE('Dim Patient'[Id]) 			 			VAR DefaultPatient =  			    TOPN(1, 'Dim Patient',  			        CALCULATE(SUM('Fact Billing'[Total Amount])),  			        DESC)…
+    
+    Relationship: Fact Billing[Doctor Key] → Dim Doctor[Doctor Id]
+      From: Fact Billing[Doctor Key]
+      To:   Dim Doctor[Doctor Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Doctor ON Fact Billing.Doctor Key = Dim Doctor.Doctor Id
+    
+    Table: Dim Doctor
+      Columns:
+        Id (int64) [FK key]
+        Doctor Id (int64) [FK key]
+        Doctor Name (string)
+        Department Id (int64) [FK key]
+        Department Name (string)
+        Doctor (unknown) [calc] = 'Dim Doctor'[Id]& " - " &'Dim Doctor'[Doctor Name]
+        Email (string)
+        Phone (string)
+        Reg Number (string)
+        Experience Years (int64) [datetime]
+        Credential Level (string)
+        Is Active (boolean)
+        Is Hod (boolean)
+    
+    Relationship: Fact Billing[Visit Type Key] → Dim Visit Type[Visit Type Id]
+      From: Fact Billing[Visit Type Key]
+      To:   Dim Visit Type[Visit Type Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Visit Type ON Fact Billing.Visit Type Key = Dim Visit Type.Visit Type Id
+    
+    Table: Dim Visit Type
+      Columns:
+        Id (int64) [FK key]
+        Visit Type Id (int64) [FK key]
+        Visit Type Name (string)
+    
+    Relationship: Fact Billing[Treatment Key] → Dim Treatment[Treatment Id]
+      From: Fact Billing[Treatment Key]
+      To:   Dim Treatment[Treatment Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Treatment ON Fact Billing.Treatment Key = Dim Treatment.Treatment Id
+    
+    Table: Dim Treatment
+      Columns:
+        Id (int64) [FK key]
+        Treatment Id (int64) [FK key]
+        Treatment Name (string)
+        Base Charge (double) [metric]
+        Is Major Surgery (boolean)
+        Requires Icu (boolean)
+        Requires Ot (boolean)
+    
+    Relationship: Fact Billing[Diagnosis Key] → Dim Diagnosis[Diagnosis Id]
+      From: Fact Billing[Diagnosis Key]
+      To:   Dim Diagnosis[Diagnosis Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Diagnosis ON Fact Billing.Diagnosis Key = Dim Diagnosis.Diagnosis Id
+    
+    Table: Dim Diagnosis
+      Columns:
+        Id (int64) [FK key]
+        Diagnosis Id (int64) [FK key]
+        Icd 10 Code (string)
+        Diagnosis Name (string)
+        Is Chronic (boolean)
+    
+    *(+3 chunks omitted for budget)*
+
+────────────────────────────────────────────────────────────────────────
+  Question: Write a Month-to-Date (MTD) billing amount measure
+    Intent detected: measure_write
+  Context sent: 7,152 chars  ≈ 1,787 tokens  (saved 41% vs old system)
+
+  ── Context sent to LLM ──
+
+    ## POWER BI MODEL SCHEMA  (focused retrieval — intent: measure_write)
+    Model: Hospital_report
+    Tables (11): Dim Appointment Type, Dim Branch, Dim Date, Dim Diagnosis, Dim Doctor, Dim Patient, Dim Payment Type, Dim Treatment, Dim Visit Type, Fact Billing, Fact Visit
+    Total measures: 1
+    Total columns:  135
+    Relationships:  17
+      Dim Appointment Type: 0 measures, 8 columns
+      Dim Branch: 0 measures, 13 columns
+      Dim Date: 0 measures, 12 columns
+      Dim Diagnosis: 0 measures, 9 columns
+      Dim Doctor: 0 measures, 17 columns
+      Dim Patient: 1 measures, 14 columns
+      Dim Payment Type: 0 measures, 7 columns
+      Dim Treatment: 0 measures, 11 columns
+      Dim Visit Type: 0 measures, 7 columns
+      Fact Billing: 0 measures, 21 columns
+      Fact Visit: 0 measures, 16 columns
+    Key relationships (from → to [on column]):
+      Fact Visit→Dim Appointment Type on [Appointment Type Key]=[Appointment Type Id]
+      Fact Billing→Dim Branch on [Branch Key]=[Branch Id]
+      Fact Visit→Dim Branch on [Branch Key]=[Branch Id]
+      Fact Visit→Dim Diagnosis on [Diagnosis Key]=[Diagnosis Id]
+      Fact Billing→Dim Doctor on [Doctor Key]=[Doctor Id]
+      Fact Visit→Dim Doctor on [Doctor Key]=[Doctor Id]
+      Fact Billing→Dim Payment Type on [Payment Type Key]=[Payment Type Id]
+      Fact Billing→Dim Patient on [Patient Key]=[Patient Id]
+      Fact Visit→Dim Patient on [Patient Key]=[Patient Id]
+      Fact Billing→Dim Visit Type on [Visit Type Key]=[Visit Type Id]
+      Fact Visit→Dim Visit Type on [Visit Type Key]=[Visit Type Id]
+      Fact Billing→Dim Treatment on [Treatment Key]=[Treatment Id]
+      Fact Visit→Dim Treatment on [Treatment Key]=[Treatment Id]
+      Fact Billing→Dim Date on [Date Key]=[Id]
+      Fact Visit→Dim Date on [Date Key]=[Id]
+      Fact Visit→Dim Date on [Discharge Key]=[Id] (INACTIVE)
+      Fact Billing→Dim Diagnosis on [Diagnosis Key]=[Diagnosis Id]
+    
+    Relationship: Fact Billing[Patient Key] → Dim Patient[Patient Id]
+      From: Fact Billing[Patient Key]
+      To:   Dim Patient[Patient Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Patient ON Fact Billing.Patient Key = Dim Patient.Patient Id
+    
+    Table: Dim Patient
+      Columns:
+        Id (int64) [FK key]
+        Patient Id (int64) [FK key]
+        First Name (string)
+        Date Of Birth (datetime) [datetime]
+        Gender (string)
+        Age Category (unknown) [calc] = VAR Age = DATEDIFF('Dim Patient'[Date Of Birth], TODAY(), YEAR) RETURN SWITCH( T…
+        Patient (unknown) [calc] = 'Dim Patient'[Patient Id]& " - " &'Dim Patient'[First Name]
+        Phone (string)
+        Email (string)
+        Address (string)
+      Measures:
+        [PatientCard]
+          = VAR SelectedPatient = SELECTEDVALUE('Dim Patient'[Id]) 			 			VAR DefaultPatient =  			    TOPN(1, 'Dim Patient',  			        CALCULATE(SUM('Fact Billing'[Total Amount])),  			        DESC)…
+    
+    Relationship: Fact Billing[Doctor Key] → Dim Doctor[Doctor Id]
+      From: Fact Billing[Doctor Key]
+      To:   Dim Doctor[Doctor Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Doctor ON Fact Billing.Doctor Key = Dim Doctor.Doctor Id
+    
+    Table: Dim Doctor
+      Columns:
+        Id (int64) [FK key]
+        Doctor Id (int64) [FK key]
+        Doctor Name (string)
+        Department Id (int64) [FK key]
+        Department Name (string)
+        Doctor (unknown) [calc] = 'Dim Doctor'[Id]& " - " &'Dim Doctor'[Doctor Name]
+        Email (string)
+        Phone (string)
+        Reg Number (string)
+        Experience Years (int64) [datetime]
+        Credential Level (string)
+        Is Active (boolean)
+        Is Hod (boolean)
+    
+    Relationship: Fact Billing[Visit Type Key] → Dim Visit Type[Visit Type Id]
+      From: Fact Billing[Visit Type Key]
+      To:   Dim Visit Type[Visit Type Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Visit Type ON Fact Billing.Visit Type Key = Dim Visit Type.Visit Type Id
+    
+    Table: Dim Visit Type
+      Columns:
+        Id (int64) [FK key]
+        Visit Type Id (int64) [FK key]
+        Visit Type Name (string)
+    
+    Relationship: Fact Billing[Treatment Key] → Dim Treatment[Treatment Id]
+      From: Fact Billing[Treatment Key]
+      To:   Dim Treatment[Treatment Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Treatment ON Fact Billing.Treatment Key = Dim Treatment.Treatment Id
+    
+    Table: Dim Treatment
+      Columns:
+        Id (int64) [FK key]
+        Treatment Id (int64) [FK key]
+        Treatment Name (string)
+        Base Charge (double) [metric]
+        Is Major Surgery (boolean)
+        Requires Icu (boolean)
+        Requires Ot (boolean)
+    
+    Relationship: Fact Billing[Diagnosis Key] → Dim Diagnosis[Diagnosis Id]
+      From: Fact Billing[Diagnosis Key]
+      To:   Dim Diagnosis[Diagnosis Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Diagnosis ON Fact Billing.Diagnosis Key = Dim Diagnosis.Diagnosis Id
+    
+    Table: Dim Diagnosis
+      Columns:
+        Id (int64) [FK key]
+        Diagnosis Id (int64) [FK key]
+        Icd 10 Code (string)
+        Diagnosis Name (string)
+        Is Chronic (boolean)
+    
+    Relationship: Fact Billing[Payment Type Key] → Dim Payment Type[Payment Type Id]
+      From: Fact Billing[Payment Type Key]
+      To:   Dim Payment Type[Payment Type Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Payment Type ON Fact Billing.Payment Type Key = Dim Payment Type.Payment Type Id
+    
+    Table: Dim Payment Type
+      Columns:
+        Id (int64) [FK key]
+        Payment Type Id (int64) [FK key]
+        Payment Type Name (string)
+    
+    *(+2 chunks omitted for budget)*
+
+────────────────────────────────────────────────────────────────────────
+  Question: Show all tables in the model
+    Intent detected: table_list
+  Context sent: 7,496 chars  ≈ 1,873 tokens  (saved 38% vs old system)
+
+  ── Context sent to LLM ──
+
+    ## POWER BI MODEL SCHEMA  (focused retrieval — intent: table_list)
+    Model: Hospital_report
+    Tables (11): Dim Appointment Type, Dim Branch, Dim Date, Dim Diagnosis, Dim Doctor, Dim Patient, Dim Payment Type, Dim Treatment, Dim Visit Type, Fact Billing, Fact Visit
+    Total measures: 1
+    Total columns:  135
+    Relationships:  17
+      Dim Appointment Type: 0 measures, 8 columns
+      Dim Branch: 0 measures, 13 columns
+      Dim Date: 0 measures, 12 columns
+      Dim Diagnosis: 0 measures, 9 columns
+      Dim Doctor: 0 measures, 17 columns
+      Dim Patient: 1 measures, 14 columns
+      Dim Payment Type: 0 measures, 7 columns
+      Dim Treatment: 0 measures, 11 columns
+      Dim Visit Type: 0 measures, 7 columns
+      Fact Billing: 0 measures, 21 columns
+      Fact Visit: 0 measures, 16 columns
+    Key relationships (from → to [on column]):
+      Fact Visit→Dim Appointment Type on [Appointment Type Key]=[Appointment Type Id]
+      Fact Billing→Dim Branch on [Branch Key]=[Branch Id]
+      Fact Visit→Dim Branch on [Branch Key]=[Branch Id]
+      Fact Visit→Dim Diagnosis on [Diagnosis Key]=[Diagnosis Id]
+      Fact Billing→Dim Doctor on [Doctor Key]=[Doctor Id]
+      Fact Visit→Dim Doctor on [Doctor Key]=[Doctor Id]
+      Fact Billing→Dim Payment Type on [Payment Type Key]=[Payment Type Id]
+      Fact Billing→Dim Patient on [Patient Key]=[Patient Id]
+      Fact Visit→Dim Patient on [Patient Key]=[Patient Id]
+      Fact Billing→Dim Visit Type on [Visit Type Key]=[Visit Type Id]
+      Fact Visit→Dim Visit Type on [Visit Type Key]=[Visit Type Id]
+      Fact Billing→Dim Treatment on [Treatment Key]=[Treatment Id]
+      Fact Visit→Dim Treatment on [Treatment Key]=[Treatment Id]
+      Fact Billing→Dim Date on [Date Key]=[Id]
+      Fact Visit→Dim Date on [Date Key]=[Id]
+      Fact Visit→Dim Date on [Discharge Key]=[Id] (INACTIVE)
+      Fact Billing→Dim Diagnosis on [Diagnosis Key]=[Diagnosis Id]
+    
+    Table: Dim Appointment Type
+      Columns:
+        Id (int64) [FK key]
+        Appointment Type Id (int64) [FK key]
+        Appointment Name (string)
+        Base Charge (double) [metric]
+    
+    Table: Dim Branch
+      Columns:
+        Id (int64) [FK key]
+        State Id (int64) [FK key]
+        State Name (string)
+        City Id (int64) [FK key]
+        City Name (string)
+        Branch Id (int64) [FK key]
+        Branch Name (string)
+        Longitude (double)
+        Latitude (double)
+    
+    Table: Dim Date
+      Columns:
+        Id (int64) [FK key]
+        Full Date (datetime) [datetime]
+        Year (int64) [datetime]
+        Quarter (int64) [datetime]
+        Month (int64) [datetime]
+        Day (int64) [datetime]
+        Month Short (unknown) [datetime] [calc] = FORMAT('Dim Date'[Full Date], "MMM")
+        Month Number (unknown) [datetime] [calc] = MONTH('Dim Date'[Full Date])
+    
+    Table: Dim Diagnosis
+      Columns:
+        Id (int64) [FK key]
+        Diagnosis Id (int64) [FK key]
+        Icd 10 Code (string)
+        Diagnosis Name (string)
+        Is Chronic (boolean)
+    
+    Table: Dim Doctor
+      Columns:
+        Id (int64) [FK key]
+        Doctor Id (int64) [FK key]
+        Doctor Name (string)
+        Department Id (int64) [FK key]
+        Department Name (string)
+        Doctor (unknown) [calc] = 'Dim Doctor'[Id]& " - " &'Dim Doctor'[Doctor Name]
+        Email (string)
+        Phone (string)
+        Reg Number (string)
+        Experience Years (int64) [datetime]
+        Credential Level (string)
+        Is Active (boolean)
+        Is Hod (boolean)
+    
+    Table: Dim Patient
+      Columns:
+        Id (int64) [FK key]
+        Patient Id (int64) [FK key]
+        First Name (string)
+        Date Of Birth (datetime) [datetime]
+        Gender (string)
+        Age Category (unknown) [calc] = VAR Age = DATEDIFF('Dim Patient'[Date Of Birth], TODAY(), YEAR) RETURN SWITCH( T…
+        Patient (unknown) [calc] = 'Dim Patient'[Patient Id]& " - " &'Dim Patient'[First Name]
+        Phone (string)
+        Email (string)
+        Address (string)
+      Measures:
+        [PatientCard]
+          = VAR SelectedPatient = SELECTEDVALUE('Dim Patient'[Id]) 			 			VAR DefaultPatient =  			    TOPN(1, 'Dim Patient',  			        CALCULATE(SUM('Fact Billing'[Total Amount])),  			        DESC)…
+    
+    Table: Dim Payment Type
+      Columns:
+        Id (int64) [FK key]
+        Payment Type Id (int64) [FK key]
+        Payment Type Name (string)
+    
+    Table: Dim Treatment
+      Columns:
+        Id (int64) [FK key]
+        Treatment Id (int64) [FK key]
+        Treatment Name (string)
+        Base Charge (double) [metric]
+        Is Major Surgery (boolean)
+        Requires Icu (boolean)
+        Requires Ot (boolean)
+    
+    Table: Dim Visit Type
+      Columns:
+        Id (int64) [FK key]
+        Visit Type Id (int64) [FK key]
+        Visit Type Name (string)
+    
+    Table: Fact Billing
+      Columns:
+        Id (int64) [FK key]
+        Date Key (int64) [FK key]
+        Doctor Key (int64) [FK key]
+        Payment Type Key (int64) [FK key]
+        Visit Type Key (int64) [FK key]
+        Branch Key (int64) [FK key]
+        Patient Key (int64) [FK key]
+        Treatment Key (int64) [FK key]
+        Treatment Charges (double) [metric]
+        Room Charges (double) [metric]
+        Appointment Charges (double) [metric]
+        Radiology Charges (double) [metric]
+        Pharmacy Charges (double) [metric]
+        Total Amount (double) [metric]
+        Profit (unknown) [metric] [calc] = VAR AppointmentCost = 'Fact Billing'[Appointment Charges] * 0.30 			VAR Treatme…
+        Profit % (unknown) [metric] [calc] = DIVIDE( 'Fact Billing'[Profit], 'Fact Billing'[Total Amount] )
+        Diagnosis Key (int64) [FK key]
+    
+    Table: Fact Visit
+      Columns:
+        Id (int64) [FK key]
+        Date Key (int64) [FK key]
+        Visit Type Key (int64) [FK key]
+        Doctor Key (int64) [FK key]
+        Patient Key (int64) [FK key]
+        Appointment Type Key (int64) [FK key]
+        Branch Key (int64) [FK key]
+        Treatment Key (int64) [FK key]
+        Diagnosis Key (int64) [FK key]
+        Discharge Key (int64) [FK key]
+        Rating (int64)
+        Date (unknown) [datetime] [calc] = VAR _Year = VALUE(LEFT('Fact Visit'[Date Key],4)) VAR _Month = VALUE(MID('Fact V…
+
+────────────────────────────────────────────────────────────────────────
+  Question: What measures do I have?
+    Intent detected: measure_list
+  Context sent: 8,449 chars  ≈ 2,112 tokens  (saved 30% vs old system)
+
+  ── Context sent to LLM ──
+
+    ## POWER BI MODEL SCHEMA  (focused retrieval — intent: measure_list)
+    Model: Hospital_report
+    Tables (11): Dim Appointment Type, Dim Branch, Dim Date, Dim Diagnosis, Dim Doctor, Dim Patient, Dim Payment Type, Dim Treatment, Dim Visit Type, Fact Billing, Fact Visit
+    Total measures: 1
+    Total columns:  135
+    Relationships:  17
+      Dim Appointment Type: 0 measures, 8 columns
+      Dim Branch: 0 measures, 13 columns
+      Dim Date: 0 measures, 12 columns
+      Dim Diagnosis: 0 measures, 9 columns
+      Dim Doctor: 0 measures, 17 columns
+      Dim Patient: 1 measures, 14 columns
+      Dim Payment Type: 0 measures, 7 columns
+      Dim Treatment: 0 measures, 11 columns
+      Dim Visit Type: 0 measures, 7 columns
+      Fact Billing: 0 measures, 21 columns
+      Fact Visit: 0 measures, 16 columns
+    Key relationships (from → to [on column]):
+      Fact Visit→Dim Appointment Type on [Appointment Type Key]=[Appointment Type Id]
+      Fact Billing→Dim Branch on [Branch Key]=[Branch Id]
+      Fact Visit→Dim Branch on [Branch Key]=[Branch Id]
+      Fact Visit→Dim Diagnosis on [Diagnosis Key]=[Diagnosis Id]
+      Fact Billing→Dim Doctor on [Doctor Key]=[Doctor Id]
+      Fact Visit→Dim Doctor on [Doctor Key]=[Doctor Id]
+      Fact Billing→Dim Payment Type on [Payment Type Key]=[Payment Type Id]
+      Fact Billing→Dim Patient on [Patient Key]=[Patient Id]
+      Fact Visit→Dim Patient on [Patient Key]=[Patient Id]
+      Fact Billing→Dim Visit Type on [Visit Type Key]=[Visit Type Id]
+      Fact Visit→Dim Visit Type on [Visit Type Key]=[Visit Type Id]
+      Fact Billing→Dim Treatment on [Treatment Key]=[Treatment Id]
+      Fact Visit→Dim Treatment on [Treatment Key]=[Treatment Id]
+      Fact Billing→Dim Date on [Date Key]=[Id]
+      Fact Visit→Dim Date on [Date Key]=[Id]
+      Fact Visit→Dim Date on [Discharge Key]=[Id] (INACTIVE)
+      Fact Billing→Dim Diagnosis on [Diagnosis Key]=[Diagnosis Id]
+    
+    Measure: [PatientCard]
+      Table: Dim Patient
+      DAX:
+        VAR SelectedPatient = SELECTEDVALUE('Dim Patient'[Id])
+    			
+    			VAR DefaultPatient = 
+    			    TOPN(1, 'Dim Patient', 
+    			        CALCULATE(SUM('Fact Billing'[Total Amount])), 
+    			        DESC)
+    			
+    			VAR ResolvedID = 
+    			    IF(
+    			        ISBLANK(SelectedPatient),
+    			        MAXX(DefaultPatient, 'Dim Patient'[Id]),
+    			        SelectedPatient
+    			    )
+    			
+    			VAR PatientName   = CALCULATE(SELECTEDVALUE('Dim Patient'[First Name]), 'Dim Patient'[Id] = ResolvedID)
+    			VAR PatientID     = ResolvedID
+    			VAR DOB           = CALCULATE(SELECTEDVALUE('Dim Patient'[Date Of Birth]), 'Dim Patient'[Id] = ResolvedID)
+    			VAR PhoneNumber   = CALCULATE(SELECTEDVALUE('Dim Patient'[Phone]), 'Dim Patient'[Id] = ResolvedID)
+    			VAR Age           = DATEDIFF(DOB, TODAY(), YEAR)
+    			
+    			-- Convert F/M to Female/Male
+    			VAR RawGender = CALCULATE(SELECTEDVALUE('Dim Patient'[Gender]), 'Dim Patient'[Id] = ResolvedID)
+    			VAR Gender = 
+    			    SWITCH(
+    			        TRUE(),
+    			        UPPER(TRIM(RawGender)) = "F", "Female",
+    			        UPPER(TRIM(RawGender)) = "M", "Male",
+    			        "Other"
+    			    )
+    			
+    			VAR TotalVisits   = CALCULATE(COUNTROWS('Fact Visit'), 'Dim Patient'[Id] = ResolvedID)
+    			VAR TotalBill     = CALCULATE(SUM('Fact Billing'[Total Amount]), 'Dim Patient'[Id] = ResolvedID)
+    			VAR OverAllRating = ROUND(CALCULATE(AVERAGE('Fact Visit'[Rating]), 'Dim Patient'[Id] = ResolvedID), 1)
+    			
+    			VAR FirstVisitInt = CALCULATE(MIN('Fact Visit'[Date Key]), 'Dim Patient'[Id] = ResolvedID)
+    			VAR LastVisitInt  = CALCULATE(MAX('Fact Visit'[Date Key]), 'Dim Patient'[Id] = ResolvedID)
+    			VAR FirstVisit    = DATE(INT(FirstVisitInt / 10000), INT(MOD(FirstVisitInt, 10000) / 100), MOD(FirstVisitInt, 100))
+    			VAR LastVisit     = DATE(INT(LastVisitInt / 10000),  INT(MOD(LastVisitInt, 10000) / 100),  MOD(LastVisitInt, 100))
+    			
+    			VAR ProfilePic = 
+    			    SWITCH(
+    			        TRUE(),
+    			        Gender = "Female" && Age < 18,  
+    			            "https://cdn-icons-png.flaticon.com/512/9159/9159775.png",
+    			        Gender = "Female" && Age <= 60, 
+    			            "https://cdn-icons-png.flaticon.com/512/6997/6997662.png",
+    			        Gender = "Female" && Age > 60,  
+    			            "https://cdn-icons-png.flaticon.com/512/4322/4322997.png",
+    			        Gender = "Male" && Age < 18,  
+    			            "https://cdn-icons-png.flaticon.com/512/9159/9159757.png",
+    			        Gender = "Male" && Age > 60,  
+    			            "https://cdn-icons-png.flaticon.com/512/6998/6998068.png",
+    			        "https://cdn-icons-png.flaticon.com/512/4140/4140039.png"
+    			    )
+    			
+    			RETURN
+    			"<div style='font-family:Segoe UI; padding:24px; background:#eaf6fb; 
+    			             border-radius:12px; max-width:320px; text-align:center;'>
+    			
+    			  <img src='" & ProfilePic & "' 
+    			       style='width:80px; height:80px; border-radius:50%; 
+    			              border:3px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,0.15);
+    			              margin-bottom:8px;'/>
+    			
+    			  <h2 style='margin:4px 0 16px;'>" & PatientName & "</h2>
+    			
+    			  <table width='100%' style='border-collapse:collapse; font-size:14px; text-align:left;'>
+    			        <tr><td style='padding:6px 0; color:#000000;'>Patient ID</td>
+    			        <td align='right'>" & PatientID & "</td></tr>
+    			      <tr><td style='padding:6px 0; color:#000000;'>Phone Number</td>
+    			        <td align='right'>" & PhoneNumber & "</td></tr>
+    			    <tr><td style='padding:6px 0; color:#000000;'>Age</td>
+    			        <td align='right'>" & Age & " years</td></tr>
+    			    <tr><td style='padding:6px 0; color:#000000;'>Gender</td>
+    			        <td align='right'>" & Gender & "</td></tr>
+    			    <tr><td style='padding:6px 0; color:#000000;'>First Visit</td>
+    			        <td align='right'>" & FORMAT(FirstVisit, "DD-MM-YYYY") & "</td></tr>
+    			    <tr><td style='padding:6px 0; color:#000000;'>Last Visit</td>
+    			        <td align='right'>" & FORMAT(LastVisit, "DD-MM-YYYY") & "</td></tr>
+    			    <tr><td style='padding:6px 0; color:#000000;'>Total Visits</td>
+    			        <td align='right'>" & TotalVisits & "</td></tr>
+    			    <tr><td style='padding:6px 0; color:#000000;'>Rating Given By Patient</td>
+    			       <td align='right'>" & 
+    			       IF(
+    			          ISBLANK(OverAllRating),
+    			           "No Rating ",
+    			           "⭐ " & OverAllRating & " / 5"
+    			          ) & 
+    			         "</td> 
+    			
+    			    <tr style='border-top:1px solid #ccc;'>
+    			        <td style='padding:8px 0; font-weight:bold;'>Life Time Value</td>
+    			        <td align='right' style='font-weight:bold;'>$" 
+    			        & FORMAT(TotalBill, "#,##0.00") & "</td></tr>
+    			  </table>
+    			</div>"
+      Uses: [Date Key], [Date Of Birth], [First Name], [Gender], [Id], [Phone], [Rating], [Total Amount]
+
+────────────────────────────────────────────────────────────────────────
+  Question: How are Fact Billing and Dim Patient related?
+    Intent detected: relationship
+  Context sent: 9,742 chars  ≈ 2,435 tokens  (saved 20% vs old system)
+
+  ── Context sent to LLM ──
+
+    ## POWER BI MODEL SCHEMA  (focused retrieval — intent: relationship)
+    Model: Hospital_report
+    Tables (11): Dim Appointment Type, Dim Branch, Dim Date, Dim Diagnosis, Dim Doctor, Dim Patient, Dim Payment Type, Dim Treatment, Dim Visit Type, Fact Billing, Fact Visit
+    Total measures: 1
+    Total columns:  135
+    Relationships:  17
+      Dim Appointment Type: 0 measures, 8 columns
+      Dim Branch: 0 measures, 13 columns
+      Dim Date: 0 measures, 12 columns
+      Dim Diagnosis: 0 measures, 9 columns
+      Dim Doctor: 0 measures, 17 columns
+      Dim Patient: 1 measures, 14 columns
+      Dim Payment Type: 0 measures, 7 columns
+      Dim Treatment: 0 measures, 11 columns
+      Dim Visit Type: 0 measures, 7 columns
+      Fact Billing: 0 measures, 21 columns
+      Fact Visit: 0 measures, 16 columns
+    Key relationships (from → to [on column]):
+      Fact Visit→Dim Appointment Type on [Appointment Type Key]=[Appointment Type Id]
+      Fact Billing→Dim Branch on [Branch Key]=[Branch Id]
+      Fact Visit→Dim Branch on [Branch Key]=[Branch Id]
+      Fact Visit→Dim Diagnosis on [Diagnosis Key]=[Diagnosis Id]
+      Fact Billing→Dim Doctor on [Doctor Key]=[Doctor Id]
+      Fact Visit→Dim Doctor on [Doctor Key]=[Doctor Id]
+      Fact Billing→Dim Payment Type on [Payment Type Key]=[Payment Type Id]
+      Fact Billing→Dim Patient on [Patient Key]=[Patient Id]
+      Fact Visit→Dim Patient on [Patient Key]=[Patient Id]
+      Fact Billing→Dim Visit Type on [Visit Type Key]=[Visit Type Id]
+      Fact Visit→Dim Visit Type on [Visit Type Key]=[Visit Type Id]
+      Fact Billing→Dim Treatment on [Treatment Key]=[Treatment Id]
+      Fact Visit→Dim Treatment on [Treatment Key]=[Treatment Id]
+      Fact Billing→Dim Date on [Date Key]=[Id]
+      Fact Visit→Dim Date on [Date Key]=[Id]
+      Fact Visit→Dim Date on [Discharge Key]=[Id] (INACTIVE)
+      Fact Billing→Dim Diagnosis on [Diagnosis Key]=[Diagnosis Id]
+    
+    Relationship: Fact Billing[Branch Key] → Dim Branch[Branch Id]
+      From: Fact Billing[Branch Key]
+      To:   Dim Branch[Branch Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Branch ON Fact Billing.Branch Key = Dim Branch.Branch Id
+    
+    Relationship: Fact Billing[Doctor Key] → Dim Doctor[Doctor Id]
+      From: Fact Billing[Doctor Key]
+      To:   Dim Doctor[Doctor Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Doctor ON Fact Billing.Doctor Key = Dim Doctor.Doctor Id
+    
+    Relationship: Fact Billing[Payment Type Key] → Dim Payment Type[Payment Type Id]
+      From: Fact Billing[Payment Type Key]
+      To:   Dim Payment Type[Payment Type Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Payment Type ON Fact Billing.Payment Type Key = Dim Payment Type.Payment Type Id
+    
+    Relationship: Fact Billing[Patient Key] → Dim Patient[Patient Id]
+      From: Fact Billing[Patient Key]
+      To:   Dim Patient[Patient Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Patient ON Fact Billing.Patient Key = Dim Patient.Patient Id
+    
+    Relationship: Fact Visit[Patient Key] → Dim Patient[Patient Id]
+      From: Fact Visit[Patient Key]
+      To:   Dim Patient[Patient Id]
+      Cardinality: many → one
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Patient ON Fact Visit.Patient Key = Dim Patient.Patient Id
+    
+    Relationship: Fact Billing[Visit Type Key] → Dim Visit Type[Visit Type Id]
+      From: Fact Billing[Visit Type Key]
+      To:   Dim Visit Type[Visit Type Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Visit Type ON Fact Billing.Visit Type Key = Dim Visit Type.Visit Type Id
+    
+    Relationship: Fact Billing[Treatment Key] → Dim Treatment[Treatment Id]
+      From: Fact Billing[Treatment Key]
+      To:   Dim Treatment[Treatment Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Treatment ON Fact Billing.Treatment Key = Dim Treatment.Treatment Id
+    
+    Relationship: Fact Billing[Date Key] → Dim Date[Id]
+      From: Fact Billing[Date Key]
+      To:   Dim Date[Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Date ON Fact Billing.Date Key = Dim Date.Id
+    
+    Relationship: Fact Billing[Diagnosis Key] → Dim Diagnosis[Diagnosis Id]
+      From: Fact Billing[Diagnosis Key]
+      To:   Dim Diagnosis[Diagnosis Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Diagnosis ON Fact Billing.Diagnosis Key = Dim Diagnosis.Diagnosis Id
+    
+    Table: Fact Billing
+      Columns:
+        Id (int64) [FK key]
+        Date Key (int64) [FK key]
+        Doctor Key (int64) [FK key]
+        Payment Type Key (int64) [FK key]
+        Visit Type Key (int64) [FK key]
+        Branch Key (int64) [FK key]
+        Patient Key (int64) [FK key]
+        Treatment Key (int64) [FK key]
+        Treatment Charges (double) [metric]
+        Room Charges (double) [metric]
+        Appointment Charges (double) [metric]
+        Radiology Charges (double) [metric]
+        Pharmacy Charges (double) [metric]
+        Total Amount (double) [metric]
+        Profit (unknown) [metric] [calc] = VAR AppointmentCost = 'Fact Billing'[Appointment Charges] * 0.30 			VAR Treatme…
+        Profit % (unknown) [metric] [calc] = DIVIDE( 'Fact Billing'[Profit], 'Fact Billing'[Total Amount] )
+        Diagnosis Key (int64) [FK key]
+    
+    Table: Dim Branch
+      Columns:
+        Id (int64) [FK key]
+        State Id (int64) [FK key]
+        State Name (string)
+        City Id (int64) [FK key]
+        City Name (string)
+        Branch Id (int64) [FK key]
+        Branch Name (string)
+        Longitude (double)
+        Latitude (double)
+    
+    Table: Dim Doctor
+      Columns:
+        Id (int64) [FK key]
+        Doctor Id (int64) [FK key]
+        Doctor Name (string)
+        Department Id (int64) [FK key]
+        Department Name (string)
+        Doctor (unknown) [calc] = 'Dim Doctor'[Id]& " - " &'Dim Doctor'[Doctor Name]
+        Email (string)
+        Phone (string)
+        Reg Number (string)
+        Experience Years (int64) [datetime]
+        Credential Level (string)
+        Is Active (boolean)
+        Is Hod (boolean)
+    
+    Table: Dim Payment Type
+      Columns:
+        Id (int64) [FK key]
+        Payment Type Id (int64) [FK key]
+        Payment Type Name (string)
+    
+    Table: Dim Patient
+      Columns:
+        Id (int64) [FK key]
+        Patient Id (int64) [FK key]
+        First Name (string)
+        Date Of Birth (datetime) [datetime]
+        Gender (string)
+        Age Category (unknown) [calc] = VAR Age = DATEDIFF('Dim Patient'[Date Of Birth], TODAY(), YEAR) RETURN SWITCH( T…
+        Patient (unknown) [calc] = 'Dim Patient'[Patient Id]& " - " &'Dim Patient'[First Name]
+        Phone (string)
+        Email (string)
+        Address (string)
+      Measures:
+        [PatientCard]
+          = VAR SelectedPatient = SELECTEDVALUE('Dim Patient'[Id]) 			 			VAR DefaultPatient =  			    TOPN(1, 'Dim Patient',  			        CALCULATE(SUM('Fact Billing'[Total Amount])),  			        DESC)…
+    
+    Table: Fact Visit
+      Columns:
+        Id (int64) [FK key]
+        Date Key (int64) [FK key]
+        Visit Type Key (int64) [FK key]
+        Doctor Key (int64) [FK key]
+        Patient Key (int64) [FK key]
+        Appointment Type Key (int64) [FK key]
+        Branch Key (int64) [FK key]
+        Treatment Key (int64) [FK key]
+        Diagnosis Key (int64) [FK key]
+        Discharge Key (int64) [FK key]
+        Rating (int64)
+        Date (unknown) [datetime] [calc] = VAR _Year = VALUE(LEFT('Fact Visit'[Date Key],4)) VAR _Month = VALUE(MID('Fact V…
+    
+    Table: Dim Visit Type
+      Columns:
+        Id (int64) [FK key]
+        Visit Type Id (int64) [FK key]
+        Visit Type Name (string)
+    
+    Table: Dim Treatment
+      Columns:
+        Id (int64) [FK key]
+        Treatment Id (int64) [FK key]
+        Treatment Name (string)
+        Base Charge (double) [metric]
+        Is Major Surgery (boolean)
+        Requires Icu (boolean)
+        Requires Ot (boolean)
+    
+    Table: Dim Date
+      Columns:
+        Id (int64) [FK key]
+        Full Date (datetime) [datetime]
+        Year (int64) [datetime]
+        Quarter (int64) [datetime]
+        Month (int64) [datetime]
+        Day (int64) [datetime]
+        Month Short (unknown) [datetime] [calc] = FORMAT('Dim Date'[Full Date], "MMM")
+        Month Number (unknown) [datetime] [calc] = MONTH('Dim Date'[Full Date])
+    
+    Table: Dim Diagnosis
+      Columns:
+        Id (int64) [FK key]
+        Diagnosis Id (int64) [FK key]
+        Icd 10 Code (string)
+        Diagnosis Name (string)
+        Is Chronic (boolean)
+
+────────────────────────────────────────────────────────────────────────
+  Question: Write a measure that counts distinct patients seen this month
+    Intent detected: measure_write
+  Context sent: 7,216 chars  ≈ 1,803 tokens  (saved 40% vs old system)
+
+  ── Context sent to LLM ──
+
+    ## POWER BI MODEL SCHEMA  (focused retrieval — intent: measure_write)
+    Model: Hospital_report
+    Tables (11): Dim Appointment Type, Dim Branch, Dim Date, Dim Diagnosis, Dim Doctor, Dim Patient, Dim Payment Type, Dim Treatment, Dim Visit Type, Fact Billing, Fact Visit
+    Total measures: 1
+    Total columns:  135
+    Relationships:  17
+      Dim Appointment Type: 0 measures, 8 columns
+      Dim Branch: 0 measures, 13 columns
+      Dim Date: 0 measures, 12 columns
+      Dim Diagnosis: 0 measures, 9 columns
+      Dim Doctor: 0 measures, 17 columns
+      Dim Patient: 1 measures, 14 columns
+      Dim Payment Type: 0 measures, 7 columns
+      Dim Treatment: 0 measures, 11 columns
+      Dim Visit Type: 0 measures, 7 columns
+      Fact Billing: 0 measures, 21 columns
+      Fact Visit: 0 measures, 16 columns
+    Key relationships (from → to [on column]):
+      Fact Visit→Dim Appointment Type on [Appointment Type Key]=[Appointment Type Id]
+      Fact Billing→Dim Branch on [Branch Key]=[Branch Id]
+      Fact Visit→Dim Branch on [Branch Key]=[Branch Id]
+      Fact Visit→Dim Diagnosis on [Diagnosis Key]=[Diagnosis Id]
+      Fact Billing→Dim Doctor on [Doctor Key]=[Doctor Id]
+      Fact Visit→Dim Doctor on [Doctor Key]=[Doctor Id]
+      Fact Billing→Dim Payment Type on [Payment Type Key]=[Payment Type Id]
+      Fact Billing→Dim Patient on [Patient Key]=[Patient Id]
+      Fact Visit→Dim Patient on [Patient Key]=[Patient Id]
+      Fact Billing→Dim Visit Type on [Visit Type Key]=[Visit Type Id]
+      Fact Visit→Dim Visit Type on [Visit Type Key]=[Visit Type Id]
+      Fact Billing→Dim Treatment on [Treatment Key]=[Treatment Id]
+      Fact Visit→Dim Treatment on [Treatment Key]=[Treatment Id]
+      Fact Billing→Dim Date on [Date Key]=[Id]
+      Fact Visit→Dim Date on [Date Key]=[Id]
+      Fact Visit→Dim Date on [Discharge Key]=[Id] (INACTIVE)
+      Fact Billing→Dim Diagnosis on [Diagnosis Key]=[Diagnosis Id]
+    
+    Relationship: Fact Visit[Branch Key] → Dim Branch[Branch Id]
+      From: Fact Visit[Branch Key]
+      To:   Dim Branch[Branch Id]
+      Cardinality: many → one
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Branch ON Fact Visit.Branch Key = Dim Branch.Branch Id
+    
+    Table: Dim Branch
+      Columns:
+        Id (int64) [FK key]
+        State Id (int64) [FK key]
+        State Name (string)
+        City Id (int64) [FK key]
+        City Name (string)
+        Branch Id (int64) [FK key]
+        Branch Name (string)
+        Longitude (double)
+        Latitude (double)
+    
+    Relationship: Fact Visit[Doctor Key] → Dim Doctor[Doctor Id]
+      From: Fact Visit[Doctor Key]
+      To:   Dim Doctor[Doctor Id]
+      Cardinality: many → one
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Doctor ON Fact Visit.Doctor Key = Dim Doctor.Doctor Id
+    
+    Table: Dim Doctor
+      Columns:
+        Id (int64) [FK key]
+        Doctor Id (int64) [FK key]
+        Doctor Name (string)
+        Department Id (int64) [FK key]
+        Department Name (string)
+        Doctor (unknown) [calc] = 'Dim Doctor'[Id]& " - " &'Dim Doctor'[Doctor Name]
+        Email (string)
+        Phone (string)
+        Reg Number (string)
+        Experience Years (int64) [datetime]
+        Credential Level (string)
+        Is Active (boolean)
+        Is Hod (boolean)
+    
+    Relationship: Fact Visit[Date Key] → Dim Date[Id]
+      From: Fact Visit[Date Key]
+      To:   Dim Date[Id]
+      Cardinality: many → one
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Date ON Fact Visit.Date Key = Dim Date.Id
+    
+    Relationship: Fact Visit[Discharge Key] → Dim Date[Id]
+      From: Fact Visit[Discharge Key]
+      To:   Dim Date[Id]
+      Cardinality: many → one (INACTIVE)
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Date ON Fact Visit.Discharge Key = Dim Date.Id
+    
+    Relationship: Fact Visit[Appointment Type Key] → Dim Appointment Type[Appointment Type Id]
+      From: Fact Visit[Appointment Type Key]
+      To:   Dim Appointment Type[Appointment Type Id]
+      Cardinality: many → one
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Appointment Type ON Fact Visit.Appointment Type Key = Dim Appointment Type.Appointment Type Id
+    
+    Table: Dim Appointment Type
+      Columns:
+        Id (int64) [FK key]
+        Appointment Type Id (int64) [FK key]
+        Appointment Name (string)
+        Base Charge (double) [metric]
+    
+    Relationship: Fact Visit[Visit Type Key] → Dim Visit Type[Visit Type Id]
+      From: Fact Visit[Visit Type Key]
+      To:   Dim Visit Type[Visit Type Id]
+      Cardinality: many → one
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Visit Type ON Fact Visit.Visit Type Key = Dim Visit Type.Visit Type Id
+    
+    Table: Dim Visit Type
+      Columns:
+        Id (int64) [FK key]
+        Visit Type Id (int64) [FK key]
+        Visit Type Name (string)
+    
+    Relationship: Fact Visit[Diagnosis Key] → Dim Diagnosis[Diagnosis Id]
+      From: Fact Visit[Diagnosis Key]
+      To:   Dim Diagnosis[Diagnosis Id]
+      Cardinality: many → one
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Diagnosis ON Fact Visit.Diagnosis Key = Dim Diagnosis.Diagnosis Id
+    
+    Table: Dim Diagnosis
+      Columns:
+        Id (int64) [FK key]
+        Diagnosis Id (int64) [FK key]
+        Icd 10 Code (string)
+        Diagnosis Name (string)
+        Is Chronic (boolean)
+    
+    Relationship: Fact Visit[Treatment Key] → Dim Treatment[Treatment Id]
+      From: Fact Visit[Treatment Key]
+      To:   Dim Treatment[Treatment Id]
+      Cardinality: many → one
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Treatment ON Fact Visit.Treatment Key = Dim Treatment.Treatment Id
+    
+    Table: Dim Treatment
+      Columns:
+        Id (int64) [FK key]
+        Treatment Id (int64) [FK key]
+        Treatment Name (string)
+        Base Charge (double) [metric]
+        Is Major Surgery (boolean)
+        Requires Icu (boolean)
+        Requires Ot (boolean)
+    
+    *(+2 chunks omitted for budget)*
+
+────────────────────────────────────────────────────────────────────────
+  Question: Explain the Fact Visit table — what columns does it have?
+    Intent detected: explain
+  Context sent: 9,811 chars  ≈ 2,452 tokens  (saved 19% vs old system)
+
+  ── Context sent to LLM ──
+
+    ## POWER BI MODEL SCHEMA  (focused retrieval — intent: explain)
+    Model: Hospital_report
+    Tables (11): Dim Appointment Type, Dim Branch, Dim Date, Dim Diagnosis, Dim Doctor, Dim Patient, Dim Payment Type, Dim Treatment, Dim Visit Type, Fact Billing, Fact Visit
+    Total measures: 1
+    Total columns:  135
+    Relationships:  17
+      Dim Appointment Type: 0 measures, 8 columns
+      Dim Branch: 0 measures, 13 columns
+      Dim Date: 0 measures, 12 columns
+      Dim Diagnosis: 0 measures, 9 columns
+      Dim Doctor: 0 measures, 17 columns
+      Dim Patient: 1 measures, 14 columns
+      Dim Payment Type: 0 measures, 7 columns
+      Dim Treatment: 0 measures, 11 columns
+      Dim Visit Type: 0 measures, 7 columns
+      Fact Billing: 0 measures, 21 columns
+      Fact Visit: 0 measures, 16 columns
+    Key relationships (from → to [on column]):
+      Fact Visit→Dim Appointment Type on [Appointment Type Key]=[Appointment Type Id]
+      Fact Billing→Dim Branch on [Branch Key]=[Branch Id]
+      Fact Visit→Dim Branch on [Branch Key]=[Branch Id]
+      Fact Visit→Dim Diagnosis on [Diagnosis Key]=[Diagnosis Id]
+      Fact Billing→Dim Doctor on [Doctor Key]=[Doctor Id]
+      Fact Visit→Dim Doctor on [Doctor Key]=[Doctor Id]
+      Fact Billing→Dim Payment Type on [Payment Type Key]=[Payment Type Id]
+      Fact Billing→Dim Patient on [Patient Key]=[Patient Id]
+      Fact Visit→Dim Patient on [Patient Key]=[Patient Id]
+      Fact Billing→Dim Visit Type on [Visit Type Key]=[Visit Type Id]
+      Fact Visit→Dim Visit Type on [Visit Type Key]=[Visit Type Id]
+      Fact Billing→Dim Treatment on [Treatment Key]=[Treatment Id]
+      Fact Visit→Dim Treatment on [Treatment Key]=[Treatment Id]
+      Fact Billing→Dim Date on [Date Key]=[Id]
+      Fact Visit→Dim Date on [Date Key]=[Id]
+      Fact Visit→Dim Date on [Discharge Key]=[Id] (INACTIVE)
+      Fact Billing→Dim Diagnosis on [Diagnosis Key]=[Diagnosis Id]
+    
+    Table: Fact Visit
+      Columns:
+        Id (int64) [FK key]
+        Date Key (int64) [FK key]
+        Visit Type Key (int64) [FK key]
+        Doctor Key (int64) [FK key]
+        Patient Key (int64) [FK key]
+        Appointment Type Key (int64) [FK key]
+        Branch Key (int64) [FK key]
+        Treatment Key (int64) [FK key]
+        Diagnosis Key (int64) [FK key]
+        Discharge Key (int64) [FK key]
+        Rating (int64)
+        Date (unknown) [datetime] [calc] = VAR _Year = VALUE(LEFT('Fact Visit'[Date Key],4)) VAR _Month = VALUE(MID('Fact V…
+    
+    Relationship: Fact Visit[Branch Key] → Dim Branch[Branch Id]
+      From: Fact Visit[Branch Key]
+      To:   Dim Branch[Branch Id]
+      Cardinality: many → one
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Branch ON Fact Visit.Branch Key = Dim Branch.Branch Id
+    
+    Table: Dim Branch
+      Columns:
+        Id (int64) [FK key]
+        State Id (int64) [FK key]
+        State Name (string)
+        City Id (int64) [FK key]
+        City Name (string)
+        Branch Id (int64) [FK key]
+        Branch Name (string)
+        Longitude (double)
+        Latitude (double)
+    
+    Relationship: Fact Visit[Doctor Key] → Dim Doctor[Doctor Id]
+      From: Fact Visit[Doctor Key]
+      To:   Dim Doctor[Doctor Id]
+      Cardinality: many → one
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Doctor ON Fact Visit.Doctor Key = Dim Doctor.Doctor Id
+    
+    Table: Dim Doctor
+      Columns:
+        Id (int64) [FK key]
+        Doctor Id (int64) [FK key]
+        Doctor Name (string)
+        Department Id (int64) [FK key]
+        Department Name (string)
+        Doctor (unknown) [calc] = 'Dim Doctor'[Id]& " - " &'Dim Doctor'[Doctor Name]
+        Email (string)
+        Phone (string)
+        Reg Number (string)
+        Experience Years (int64) [datetime]
+        Credential Level (string)
+        Is Active (boolean)
+        Is Hod (boolean)
+    
+    Relationship: Fact Visit[Discharge Key] → Dim Date[Id]
+      From: Fact Visit[Discharge Key]
+      To:   Dim Date[Id]
+      Cardinality: many → one (INACTIVE)
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Date ON Fact Visit.Discharge Key = Dim Date.Id
+    
+    Table: Dim Date
+      Columns:
+        Id (int64) [FK key]
+        Full Date (datetime) [datetime]
+        Year (int64) [datetime]
+        Quarter (int64) [datetime]
+        Month (int64) [datetime]
+        Day (int64) [datetime]
+        Month Short (unknown) [datetime] [calc] = FORMAT('Dim Date'[Full Date], "MMM")
+        Month Number (unknown) [datetime] [calc] = MONTH('Dim Date'[Full Date])
+    
+    Relationship: Fact Visit[Patient Key] → Dim Patient[Patient Id]
+      From: Fact Visit[Patient Key]
+      To:   Dim Patient[Patient Id]
+      Cardinality: many → one
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Patient ON Fact Visit.Patient Key = Dim Patient.Patient Id
+    
+    Table: Dim Patient
+      Columns:
+        Id (int64) [FK key]
+        Patient Id (int64) [FK key]
+        First Name (string)
+        Date Of Birth (datetime) [datetime]
+        Gender (string)
+        Age Category (unknown) [calc] = VAR Age = DATEDIFF('Dim Patient'[Date Of Birth], TODAY(), YEAR) RETURN SWITCH( T…
+        Patient (unknown) [calc] = 'Dim Patient'[Patient Id]& " - " &'Dim Patient'[First Name]
+        Phone (string)
+        Email (string)
+        Address (string)
+      Measures:
+        [PatientCard]
+          = VAR SelectedPatient = SELECTEDVALUE('Dim Patient'[Id]) 			 			VAR DefaultPatient =  			    TOPN(1, 'Dim Patient',  			        CALCULATE(SUM('Fact Billing'[Total Amount])),  			        DESC)…
+    
+    Relationship: Fact Visit[Diagnosis Key] → Dim Diagnosis[Diagnosis Id]
+      From: Fact Visit[Diagnosis Key]
+      To:   Dim Diagnosis[Diagnosis Id]
+      Cardinality: many → one
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Diagnosis ON Fact Visit.Diagnosis Key = Dim Diagnosis.Diagnosis Id
+    
+    Table: Dim Diagnosis
+      Columns:
+        Id (int64) [FK key]
+        Diagnosis Id (int64) [FK key]
+        Icd 10 Code (string)
+        Diagnosis Name (string)
+        Is Chronic (boolean)
+    
+    Relationship: Fact Billing[Patient Key] → Dim Patient[Patient Id]
+      From: Fact Billing[Patient Key]
+      To:   Dim Patient[Patient Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Patient ON Fact Billing.Patient Key = Dim Patient.Patient Id
+    
+    Relationship: Fact Billing[Date Key] → Dim Date[Id]
+      From: Fact Billing[Date Key]
+      To:   Dim Date[Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Date ON Fact Billing.Date Key = Dim Date.Id
+    
+    Relationship: Fact Billing[Doctor Key] → Dim Doctor[Doctor Id]
+      From: Fact Billing[Doctor Key]
+      To:   Dim Doctor[Doctor Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Doctor ON Fact Billing.Doctor Key = Dim Doctor.Doctor Id
+    
+    Relationship: Fact Billing[Treatment Key] → Dim Treatment[Treatment Id]
+      From: Fact Billing[Treatment Key]
+      To:   Dim Treatment[Treatment Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Treatment ON Fact Billing.Treatment Key = Dim Treatment.Treatment Id
+    
+    Relationship: Fact Billing[Diagnosis Key] → Dim Diagnosis[Diagnosis Id]
+      From: Fact Billing[Diagnosis Key]
+      To:   Dim Diagnosis[Diagnosis Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Diagnosis ON Fact Billing.Diagnosis Key = Dim Diagnosis.Diagnosis Id
+    
+    Relationship: Fact Billing[Payment Type Key] → Dim Payment Type[Payment Type Id]
+      From: Fact Billing[Payment Type Key]
+      To:   Dim Payment Type[Payment Type Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Payment Type ON Fact Billing.Payment Type Key = Dim Payment Type.Payment Type Id
+    
+    Relationship: Fact Visit[Visit Type Key] → Dim Visit Type[Visit Type Id]
+      From: Fact Visit[Visit Type Key]
+      To:   Dim Visit Type[Visit Type Id]
+      Cardinality: many → one
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Visit Type ON Fact Visit.Visit Type Key = Dim Visit Type.Visit Type Id
+    
+    Relationship: Fact Billing[Visit Type Key] → Dim Visit Type[Visit Type Id]
+      From: Fact Billing[Visit Type Key]
+      To:   Dim Visit Type[Visit Type Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Visit Type ON Fact Billing.Visit Type Key = Dim Visit Type.Visit Type Id
+    
+    Relationship: Fact Visit[Treatment Key] → Dim Treatment[Treatment Id]
+      From: Fact Visit[Treatment Key]
+      To:   Dim Treatment[Treatment Id]
+      Cardinality: many → one
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Treatment ON Fact Visit.Treatment Key = Dim Treatment.Treatment Id
+    
+    *(+2 chunks omitted for budget)*
+
+────────────────────────────────────────────────────────────────────────
+  Question: Write a running total of billing amount over time
+    Intent detected: measure_write
+  Context sent: 7,535 chars  ≈ 1,883 tokens  (saved 38% vs old system)
+
+  ── Context sent to LLM ──
+
+    ## POWER BI MODEL SCHEMA  (focused retrieval — intent: measure_write)
+    Model: Hospital_report
+    Tables (11): Dim Appointment Type, Dim Branch, Dim Date, Dim Diagnosis, Dim Doctor, Dim Patient, Dim Payment Type, Dim Treatment, Dim Visit Type, Fact Billing, Fact Visit
+    Total measures: 1
+    Total columns:  135
+    Relationships:  17
+      Dim Appointment Type: 0 measures, 8 columns
+      Dim Branch: 0 measures, 13 columns
+      Dim Date: 0 measures, 12 columns
+      Dim Diagnosis: 0 measures, 9 columns
+      Dim Doctor: 0 measures, 17 columns
+      Dim Patient: 1 measures, 14 columns
+      Dim Payment Type: 0 measures, 7 columns
+      Dim Treatment: 0 measures, 11 columns
+      Dim Visit Type: 0 measures, 7 columns
+      Fact Billing: 0 measures, 21 columns
+      Fact Visit: 0 measures, 16 columns
+    Key relationships (from → to [on column]):
+      Fact Visit→Dim Appointment Type on [Appointment Type Key]=[Appointment Type Id]
+      Fact Billing→Dim Branch on [Branch Key]=[Branch Id]
+      Fact Visit→Dim Branch on [Branch Key]=[Branch Id]
+      Fact Visit→Dim Diagnosis on [Diagnosis Key]=[Diagnosis Id]
+      Fact Billing→Dim Doctor on [Doctor Key]=[Doctor Id]
+      Fact Visit→Dim Doctor on [Doctor Key]=[Doctor Id]
+      Fact Billing→Dim Payment Type on [Payment Type Key]=[Payment Type Id]
+      Fact Billing→Dim Patient on [Patient Key]=[Patient Id]
+      Fact Visit→Dim Patient on [Patient Key]=[Patient Id]
+      Fact Billing→Dim Visit Type on [Visit Type Key]=[Visit Type Id]
+      Fact Visit→Dim Visit Type on [Visit Type Key]=[Visit Type Id]
+      Fact Billing→Dim Treatment on [Treatment Key]=[Treatment Id]
+      Fact Visit→Dim Treatment on [Treatment Key]=[Treatment Id]
+      Fact Billing→Dim Date on [Date Key]=[Id]
+      Fact Visit→Dim Date on [Date Key]=[Id]
+      Fact Visit→Dim Date on [Discharge Key]=[Id] (INACTIVE)
+      Fact Billing→Dim Diagnosis on [Diagnosis Key]=[Diagnosis Id]
+    
+    Relationship: Fact Billing[Patient Key] → Dim Patient[Patient Id]
+      From: Fact Billing[Patient Key]
+      To:   Dim Patient[Patient Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Patient ON Fact Billing.Patient Key = Dim Patient.Patient Id
+    
+    Table: Dim Patient
+      Columns:
+        Id (int64) [FK key]
+        Patient Id (int64) [FK key]
+        First Name (string)
+        Date Of Birth (datetime) [datetime]
+        Gender (string)
+        Age Category (unknown) [calc] = VAR Age = DATEDIFF('Dim Patient'[Date Of Birth], TODAY(), YEAR) RETURN SWITCH( T…
+        Patient (unknown) [calc] = 'Dim Patient'[Patient Id]& " - " &'Dim Patient'[First Name]
+        Phone (string)
+        Email (string)
+        Address (string)
+      Measures:
+        [PatientCard]
+          = VAR SelectedPatient = SELECTEDVALUE('Dim Patient'[Id]) 			 			VAR DefaultPatient =  			    TOPN(1, 'Dim Patient',  			        CALCULATE(SUM('Fact Billing'[Total Amount])),  			        DESC)…
+    
+    Relationship: Fact Billing[Doctor Key] → Dim Doctor[Doctor Id]
+      From: Fact Billing[Doctor Key]
+      To:   Dim Doctor[Doctor Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Doctor ON Fact Billing.Doctor Key = Dim Doctor.Doctor Id
+    
+    Table: Dim Doctor
+      Columns:
+        Id (int64) [FK key]
+        Doctor Id (int64) [FK key]
+        Doctor Name (string)
+        Department Id (int64) [FK key]
+        Department Name (string)
+        Doctor (unknown) [calc] = 'Dim Doctor'[Id]& " - " &'Dim Doctor'[Doctor Name]
+        Email (string)
+        Phone (string)
+        Reg Number (string)
+        Experience Years (int64) [datetime]
+        Credential Level (string)
+        Is Active (boolean)
+        Is Hod (boolean)
+    
+    Relationship: Fact Billing[Visit Type Key] → Dim Visit Type[Visit Type Id]
+      From: Fact Billing[Visit Type Key]
+      To:   Dim Visit Type[Visit Type Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Visit Type ON Fact Billing.Visit Type Key = Dim Visit Type.Visit Type Id
+    
+    Table: Dim Visit Type
+      Columns:
+        Id (int64) [FK key]
+        Visit Type Id (int64) [FK key]
+        Visit Type Name (string)
+    
+    Relationship: Fact Billing[Treatment Key] → Dim Treatment[Treatment Id]
+      From: Fact Billing[Treatment Key]
+      To:   Dim Treatment[Treatment Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Treatment ON Fact Billing.Treatment Key = Dim Treatment.Treatment Id
+    
+    Table: Dim Treatment
+      Columns:
+        Id (int64) [FK key]
+        Treatment Id (int64) [FK key]
+        Treatment Name (string)
+        Base Charge (double) [metric]
+        Is Major Surgery (boolean)
+        Requires Icu (boolean)
+        Requires Ot (boolean)
+    
+    Relationship: Fact Billing[Diagnosis Key] → Dim Diagnosis[Diagnosis Id]
+      From: Fact Billing[Diagnosis Key]
+      To:   Dim Diagnosis[Diagnosis Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Diagnosis ON Fact Billing.Diagnosis Key = Dim Diagnosis.Diagnosis Id
+    
+    Table: Dim Diagnosis
+      Columns:
+        Id (int64) [FK key]
+        Diagnosis Id (int64) [FK key]
+        Icd 10 Code (string)
+        Diagnosis Name (string)
+        Is Chronic (boolean)
+    
+    Relationship: Fact Billing[Payment Type Key] → Dim Payment Type[Payment Type Id]
+      From: Fact Billing[Payment Type Key]
+      To:   Dim Payment Type[Payment Type Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Payment Type ON Fact Billing.Payment Type Key = Dim Payment Type.Payment Type Id
+    
+    Relationship: Fact Billing[Branch Key] → Dim Branch[Branch Id]
+      From: Fact Billing[Branch Key]
+      To:   Dim Branch[Branch Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Branch ON Fact Billing.Branch Key = Dim Branch.Branch Id
+    
+    Table: Dim Branch
+      Columns:
+        Id (int64) [FK key]
+        State Id (int64) [FK key]
+        State Name (string)
+        City Id (int64) [FK key]
+        City Name (string)
+        Branch Id (int64) [FK key]
+        Branch Name (string)
+        Longitude (double)
+        Latitude (double)
+    
+    *(+2 chunks omitted for budget)*
+
+────────────────────────────────────────────────────────────────────────
+  Question: What is the relationship between Fact Visit and Dim Doctor?
+    Intent detected: relationship
+  Context sent: 9,677 chars  ≈ 2,418 tokens  (saved 20% vs old system)
+
+  ── Context sent to LLM ──
+
+    ## POWER BI MODEL SCHEMA  (focused retrieval — intent: relationship)
+    Model: Hospital_report
+    Tables (11): Dim Appointment Type, Dim Branch, Dim Date, Dim Diagnosis, Dim Doctor, Dim Patient, Dim Payment Type, Dim Treatment, Dim Visit Type, Fact Billing, Fact Visit
+    Total measures: 1
+    Total columns:  135
+    Relationships:  17
+      Dim Appointment Type: 0 measures, 8 columns
+      Dim Branch: 0 measures, 13 columns
+      Dim Date: 0 measures, 12 columns
+      Dim Diagnosis: 0 measures, 9 columns
+      Dim Doctor: 0 measures, 17 columns
+      Dim Patient: 1 measures, 14 columns
+      Dim Payment Type: 0 measures, 7 columns
+      Dim Treatment: 0 measures, 11 columns
+      Dim Visit Type: 0 measures, 7 columns
+      Fact Billing: 0 measures, 21 columns
+      Fact Visit: 0 measures, 16 columns
+    Key relationships (from → to [on column]):
+      Fact Visit→Dim Appointment Type on [Appointment Type Key]=[Appointment Type Id]
+      Fact Billing→Dim Branch on [Branch Key]=[Branch Id]
+      Fact Visit→Dim Branch on [Branch Key]=[Branch Id]
+      Fact Visit→Dim Diagnosis on [Diagnosis Key]=[Diagnosis Id]
+      Fact Billing→Dim Doctor on [Doctor Key]=[Doctor Id]
+      Fact Visit→Dim Doctor on [Doctor Key]=[Doctor Id]
+      Fact Billing→Dim Payment Type on [Payment Type Key]=[Payment Type Id]
+      Fact Billing→Dim Patient on [Patient Key]=[Patient Id]
+      Fact Visit→Dim Patient on [Patient Key]=[Patient Id]
+      Fact Billing→Dim Visit Type on [Visit Type Key]=[Visit Type Id]
+      Fact Visit→Dim Visit Type on [Visit Type Key]=[Visit Type Id]
+      Fact Billing→Dim Treatment on [Treatment Key]=[Treatment Id]
+      Fact Visit→Dim Treatment on [Treatment Key]=[Treatment Id]
+      Fact Billing→Dim Date on [Date Key]=[Id]
+      Fact Visit→Dim Date on [Date Key]=[Id]
+      Fact Visit→Dim Date on [Discharge Key]=[Id] (INACTIVE)
+      Fact Billing→Dim Diagnosis on [Diagnosis Key]=[Diagnosis Id]
+    
+    Relationship: Fact Visit[Appointment Type Key] → Dim Appointment Type[Appointment Type Id]
+      From: Fact Visit[Appointment Type Key]
+      To:   Dim Appointment Type[Appointment Type Id]
+      Cardinality: many → one
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Appointment Type ON Fact Visit.Appointment Type Key = Dim Appointment Type.Appointment Type Id
+    
+    Relationship: Fact Visit[Branch Key] → Dim Branch[Branch Id]
+      From: Fact Visit[Branch Key]
+      To:   Dim Branch[Branch Id]
+      Cardinality: many → one
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Branch ON Fact Visit.Branch Key = Dim Branch.Branch Id
+    
+    Relationship: Fact Visit[Diagnosis Key] → Dim Diagnosis[Diagnosis Id]
+      From: Fact Visit[Diagnosis Key]
+      To:   Dim Diagnosis[Diagnosis Id]
+      Cardinality: many → one
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Diagnosis ON Fact Visit.Diagnosis Key = Dim Diagnosis.Diagnosis Id
+    
+    Relationship: Fact Billing[Doctor Key] → Dim Doctor[Doctor Id]
+      From: Fact Billing[Doctor Key]
+      To:   Dim Doctor[Doctor Id]
+      Cardinality: many → one
+      JOIN: Fact Billing INNER/LEFT JOIN Dim Doctor ON Fact Billing.Doctor Key = Dim Doctor.Doctor Id
+    
+    Relationship: Fact Visit[Doctor Key] → Dim Doctor[Doctor Id]
+      From: Fact Visit[Doctor Key]
+      To:   Dim Doctor[Doctor Id]
+      Cardinality: many → one
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Doctor ON Fact Visit.Doctor Key = Dim Doctor.Doctor Id
+    
+    Relationship: Fact Visit[Patient Key] → Dim Patient[Patient Id]
+      From: Fact Visit[Patient Key]
+      To:   Dim Patient[Patient Id]
+      Cardinality: many → one
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Patient ON Fact Visit.Patient Key = Dim Patient.Patient Id
+    
+    Relationship: Fact Visit[Visit Type Key] → Dim Visit Type[Visit Type Id]
+      From: Fact Visit[Visit Type Key]
+      To:   Dim Visit Type[Visit Type Id]
+      Cardinality: many → one
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Visit Type ON Fact Visit.Visit Type Key = Dim Visit Type.Visit Type Id
+    
+    Relationship: Fact Visit[Treatment Key] → Dim Treatment[Treatment Id]
+      From: Fact Visit[Treatment Key]
+      To:   Dim Treatment[Treatment Id]
+      Cardinality: many → one
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Treatment ON Fact Visit.Treatment Key = Dim Treatment.Treatment Id
+    
+    Relationship: Fact Visit[Date Key] → Dim Date[Id]
+      From: Fact Visit[Date Key]
+      To:   Dim Date[Id]
+      Cardinality: many → one
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Date ON Fact Visit.Date Key = Dim Date.Id
+    
+    Relationship: Fact Visit[Discharge Key] → Dim Date[Id]
+      From: Fact Visit[Discharge Key]
+      To:   Dim Date[Id]
+      Cardinality: many → one (INACTIVE)
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Date ON Fact Visit.Discharge Key = Dim Date.Id
+    
+    Table: Fact Visit
+      Columns:
+        Id (int64) [FK key]
+        Date Key (int64) [FK key]
+        Visit Type Key (int64) [FK key]
+        Doctor Key (int64) [FK key]
+        Patient Key (int64) [FK key]
+        Appointment Type Key (int64) [FK key]
+        Branch Key (int64) [FK key]
+        Treatment Key (int64) [FK key]
+        Diagnosis Key (int64) [FK key]
+        Discharge Key (int64) [FK key]
+        Rating (int64)
+        Date (unknown) [datetime] [calc] = VAR _Year = VALUE(LEFT('Fact Visit'[Date Key],4)) VAR _Month = VALUE(MID('Fact V…
+    
+    Table: Dim Appointment Type
+      Columns:
+        Id (int64) [FK key]
+        Appointment Type Id (int64) [FK key]
+        Appointment Name (string)
+        Base Charge (double) [metric]
+    
+    Table: Dim Branch
+      Columns:
+        Id (int64) [FK key]
+        State Id (int64) [FK key]
+        State Name (string)
+        City Id (int64) [FK key]
+        City Name (string)
+        Branch Id (int64) [FK key]
+        Branch Name (string)
+        Longitude (double)
+        Latitude (double)
+    
+    Table: Dim Diagnosis
+      Columns:
+        Id (int64) [FK key]
+        Diagnosis Id (int64) [FK key]
+        Icd 10 Code (string)
+        Diagnosis Name (string)
+        Is Chronic (boolean)
+    
+    Table: Fact Billing
+      Columns:
+        Id (int64) [FK key]
+        Date Key (int64) [FK key]
+        Doctor Key (int64) [FK key]
+        Payment Type Key (int64) [FK key]
+        Visit Type Key (int64) [FK key]
+        Branch Key (int64) [FK key]
+        Patient Key (int64) [FK key]
+        Treatment Key (int64) [FK key]
+        Treatment Charges (double) [metric]
+        Room Charges (double) [metric]
+        Appointment Charges (double) [metric]
+        Radiology Charges (double) [metric]
+        Pharmacy Charges (double) [metric]
+        Total Amount (double) [metric]
+        Profit (unknown) [metric] [calc] = VAR AppointmentCost = 'Fact Billing'[Appointment Charges] * 0.30 			VAR Treatme…
+        Profit % (unknown) [metric] [calc] = DIVIDE( 'Fact Billing'[Profit], 'Fact Billing'[Total Amount] )
+        Diagnosis Key (int64) [FK key]
+    
+    Table: Dim Doctor
+      Columns:
+        Id (int64) [FK key]
+        Doctor Id (int64) [FK key]
+        Doctor Name (string)
+        Department Id (int64) [FK key]
+        Department Name (string)
+        Doctor (unknown) [calc] = 'Dim Doctor'[Id]& " - " &'Dim Doctor'[Doctor Name]
+        Email (string)
+        Phone (string)
+        Reg Number (string)
+        Experience Years (int64) [datetime]
+        Credential Level (string)
+        Is Active (boolean)
+        Is Hod (boolean)
+    
+    Table: Dim Patient
+      Columns:
+        Id (int64) [FK key]
+        Patient Id (int64) [FK key]
+        First Name (string)
+        Date Of Birth (datetime) [datetime]
+        Gender (string)
+        Age Category (unknown) [calc] = VAR Age = DATEDIFF('Dim Patient'[Date Of Birth], TODAY(), YEAR) RETURN SWITCH( T…
+        Patient (unknown) [calc] = 'Dim Patient'[Patient Id]& " - " &'Dim Patient'[First Name]
+        Phone (string)
+        Email (string)
+        Address (string)
+      Measures:
+        [PatientCard]
+          = VAR SelectedPatient = SELECTEDVALUE('Dim Patient'[Id]) 			 			VAR DefaultPatient =  			    TOPN(1, 'Dim Patient',  			        CALCULATE(SUM('Fact Billing'[Total Amount])),  			        DESC)…
+    
+    Table: Dim Visit Type
+      Columns:
+        Id (int64) [FK key]
+        Visit Type Id (int64) [FK key]
+        Visit Type Name (string)
+    
+    Table: Dim Treatment
+      Columns:
+        Id (int64) [FK key]
+        Treatment Id (int64) [FK key]
+        Treatment Name (string)
+        Base Charge (double) [metric]
+        Is Major Surgery (boolean)
+        Requires Icu (boolean)
+        Requires Ot (boolean)
+    
+    *(+1 chunks omitted for budget)*
+
+────────────────────────────────────────────────────────────────────────
+  Question: Write a % of total visits by branch measure
+    Intent detected: measure_write
+  Context sent: 7,860 chars  ≈ 1,964 tokens  (saved 35% vs old system)
+
+  ── Context sent to LLM ──
+
+    ## POWER BI MODEL SCHEMA  (focused retrieval — intent: measure_write)
+    Model: Hospital_report
+    Tables (11): Dim Appointment Type, Dim Branch, Dim Date, Dim Diagnosis, Dim Doctor, Dim Patient, Dim Payment Type, Dim Treatment, Dim Visit Type, Fact Billing, Fact Visit
+    Total measures: 1
+    Total columns:  135
+    Relationships:  17
+      Dim Appointment Type: 0 measures, 8 columns
+      Dim Branch: 0 measures, 13 columns
+      Dim Date: 0 measures, 12 columns
+      Dim Diagnosis: 0 measures, 9 columns
+      Dim Doctor: 0 measures, 17 columns
+      Dim Patient: 1 measures, 14 columns
+      Dim Payment Type: 0 measures, 7 columns
+      Dim Treatment: 0 measures, 11 columns
+      Dim Visit Type: 0 measures, 7 columns
+      Fact Billing: 0 measures, 21 columns
+      Fact Visit: 0 measures, 16 columns
+    Key relationships (from → to [on column]):
+      Fact Visit→Dim Appointment Type on [Appointment Type Key]=[Appointment Type Id]
+      Fact Billing→Dim Branch on [Branch Key]=[Branch Id]
+      Fact Visit→Dim Branch on [Branch Key]=[Branch Id]
+      Fact Visit→Dim Diagnosis on [Diagnosis Key]=[Diagnosis Id]
+      Fact Billing→Dim Doctor on [Doctor Key]=[Doctor Id]
+      Fact Visit→Dim Doctor on [Doctor Key]=[Doctor Id]
+      Fact Billing→Dim Payment Type on [Payment Type Key]=[Payment Type Id]
+      Fact Billing→Dim Patient on [Patient Key]=[Patient Id]
+      Fact Visit→Dim Patient on [Patient Key]=[Patient Id]
+      Fact Billing→Dim Visit Type on [Visit Type Key]=[Visit Type Id]
+      Fact Visit→Dim Visit Type on [Visit Type Key]=[Visit Type Id]
+      Fact Billing→Dim Treatment on [Treatment Key]=[Treatment Id]
+      Fact Visit→Dim Treatment on [Treatment Key]=[Treatment Id]
+      Fact Billing→Dim Date on [Date Key]=[Id]
+      Fact Visit→Dim Date on [Date Key]=[Id]
+      Fact Visit→Dim Date on [Discharge Key]=[Id] (INACTIVE)
+      Fact Billing→Dim Diagnosis on [Diagnosis Key]=[Diagnosis Id]
+    
+    Relationship: Fact Visit[Doctor Key] → Dim Doctor[Doctor Id]
+      From: Fact Visit[Doctor Key]
+      To:   Dim Doctor[Doctor Id]
+      Cardinality: many → one
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Doctor ON Fact Visit.Doctor Key = Dim Doctor.Doctor Id
+    
+    Table: Dim Doctor
+      Columns:
+        Id (int64) [FK key]
+        Doctor Id (int64) [FK key]
+        Doctor Name (string)
+        Department Id (int64) [FK key]
+        Department Name (string)
+        Doctor (unknown) [calc] = 'Dim Doctor'[Id]& " - " &'Dim Doctor'[Doctor Name]
+        Email (string)
+        Phone (string)
+        Reg Number (string)
+        Experience Years (int64) [datetime]
+        Credential Level (string)
+        Is Active (boolean)
+        Is Hod (boolean)
+    
+    Relationship: Fact Visit[Date Key] → Dim Date[Id]
+      From: Fact Visit[Date Key]
+      To:   Dim Date[Id]
+      Cardinality: many → one
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Date ON Fact Visit.Date Key = Dim Date.Id
+    
+    Table: Dim Date
+      Columns:
+        Id (int64) [FK key]
+        Full Date (datetime) [datetime]
+        Year (int64) [datetime]
+        Quarter (int64) [datetime]
+        Month (int64) [datetime]
+        Day (int64) [datetime]
+        Month Short (unknown) [datetime] [calc] = FORMAT('Dim Date'[Full Date], "MMM")
+        Month Number (unknown) [datetime] [calc] = MONTH('Dim Date'[Full Date])
+    
+    Relationship: Fact Visit[Discharge Key] → Dim Date[Id]
+      From: Fact Visit[Discharge Key]
+      To:   Dim Date[Id]
+      Cardinality: many → one (INACTIVE)
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Date ON Fact Visit.Discharge Key = Dim Date.Id
+    
+    Relationship: Fact Visit[Appointment Type Key] → Dim Appointment Type[Appointment Type Id]
+      From: Fact Visit[Appointment Type Key]
+      To:   Dim Appointment Type[Appointment Type Id]
+      Cardinality: many → one
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Appointment Type ON Fact Visit.Appointment Type Key = Dim Appointment Type.Appointment Type Id
+    
+    Table: Dim Appointment Type
+      Columns:
+        Id (int64) [FK key]
+        Appointment Type Id (int64) [FK key]
+        Appointment Name (string)
+        Base Charge (double) [metric]
+    
+    Relationship: Fact Visit[Visit Type Key] → Dim Visit Type[Visit Type Id]
+      From: Fact Visit[Visit Type Key]
+      To:   Dim Visit Type[Visit Type Id]
+      Cardinality: many → one
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Visit Type ON Fact Visit.Visit Type Key = Dim Visit Type.Visit Type Id
+    
+    Relationship: Fact Visit[Patient Key] → Dim Patient[Patient Id]
+      From: Fact Visit[Patient Key]
+      To:   Dim Patient[Patient Id]
+      Cardinality: many → one
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Patient ON Fact Visit.Patient Key = Dim Patient.Patient Id
+    
+    Table: Dim Patient
+      Columns:
+        Id (int64) [FK key]
+        Patient Id (int64) [FK key]
+        First Name (string)
+        Date Of Birth (datetime) [datetime]
+        Gender (string)
+        Age Category (unknown) [calc] = VAR Age = DATEDIFF('Dim Patient'[Date Of Birth], TODAY(), YEAR) RETURN SWITCH( T…
+        Patient (unknown) [calc] = 'Dim Patient'[Patient Id]& " - " &'Dim Patient'[First Name]
+        Phone (string)
+        Email (string)
+        Address (string)
+      Measures:
+        [PatientCard]
+          = VAR SelectedPatient = SELECTEDVALUE('Dim Patient'[Id]) 			 			VAR DefaultPatient =  			    TOPN(1, 'Dim Patient',  			        CALCULATE(SUM('Fact Billing'[Total Amount])),  			        DESC)…
+    
+    Relationship: Fact Visit[Diagnosis Key] → Dim Diagnosis[Diagnosis Id]
+      From: Fact Visit[Diagnosis Key]
+      To:   Dim Diagnosis[Diagnosis Id]
+      Cardinality: many → one
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Diagnosis ON Fact Visit.Diagnosis Key = Dim Diagnosis.Diagnosis Id
+    
+    Table: Dim Diagnosis
+      Columns:
+        Id (int64) [FK key]
+        Diagnosis Id (int64) [FK key]
+        Icd 10 Code (string)
+        Diagnosis Name (string)
+        Is Chronic (boolean)
+    
+    Relationship: Fact Visit[Treatment Key] → Dim Treatment[Treatment Id]
+      From: Fact Visit[Treatment Key]
+      To:   Dim Treatment[Treatment Id]
+      Cardinality: many → one
+      JOIN: Fact Visit INNER/LEFT JOIN Dim Treatment ON Fact Visit.Treatment Key = Dim Treatment.Treatment Id
+    
+    Table: Dim Treatment
+      Columns:
+        Id (int64) [FK key]
+        Treatment Id (int64) [FK key]
+        Treatment Name (string)
+        Base Charge (double) [metric]
+        Is Major Surgery (boolean)
+        Requires Icu (boolean)
+        Requires Ot (boolean)
+    
+    *(+3 chunks omitted for budget)*

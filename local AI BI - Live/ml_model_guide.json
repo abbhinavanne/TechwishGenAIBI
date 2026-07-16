@@ -1,0 +1,530 @@
+{
+  "version": "2.0",
+  "last_updated": "2026-04",
+  "categories": [
+    {
+      "id": "regression",
+      "label": "Regression",
+      "icon": "📉",
+      "description": "Use when you want to predict a number — like next month's sales in dollars, the price of a house, or tomorrow's temperature. If your answer is a number with units, you're doing regression.",
+      "models": [
+        {
+          "id": "linear_regression",
+          "name": "Linear Regression",
+          "tag": "Baseline",
+          "tag_color": "blue",
+          "summary": "Imagine plotting your data on a chart — say, advertising spend on the bottom and sales on the side. Linear Regression draws the single straight line that fits through those dots best, and then uses that line to predict new values. It's the simplest model in this guide and almost always the right place to start.",
+          "when_to_use": [
+            "Your data follows a roughly straight-line pattern — when one input goes up, the output goes up (or down) at a steady rate.",
+            "You want a model you can explain to your boss in one sentence.",
+            "You just want a quick first answer to compare everything else against."
+          ],
+          "when_not": [
+            "The pattern in your data is curved or bumpy — a straight line will miss it completely.",
+            "You have many input columns that measure similar things (like 'visitors', 'page views', and 'sessions' all measuring website traffic) — the model gets confused."
+          ],
+          "metrics": {
+            "R²": "A score from 0 to 1 showing how well the model fits your data. Think of it as the model's grade. Above 0.8 = great. 0.5 to 0.8 = okay. Below 0.5 = the model is barely better than guessing the average.",
+            "MAE": "The average size of the model's mistakes, in your data's own units. If you're predicting sales in dollars and MAE is 500, your predictions are typically off by $500 — sometimes more, sometimes less. Lower is better.",
+            "CV R²": "The same R² score, but tested on data the model has never seen before. This is the honest score — it tells you whether the model will actually work tomorrow on real new data, not just on the data it was trained on."
+          },
+          "output_tip": "Compare the two R² scores. If the regular R² is high (say 0.9) but CV R² is much lower (say 0.5), the model has memorised your training data instead of learning patterns from it. Try Ridge Regression next — it's designed to fix exactly this problem.",
+          "complexity": "Low",
+          "training_speed": "Very Fast"
+        },
+        {
+          "id": "ridge",
+          "name": "Ridge Regression",
+          "tag": "Regularised",
+          "tag_color": "blue",
+          "summary": "A more cautious cousin of Linear Regression. When a normal linear model has too many input columns (especially overlapping ones), it can become overconfident and unreliable. Ridge gently restrains it — like telling someone 'don't get too excited about any one column' — which makes the predictions much more trustworthy on new data.",
+          "when_to_use": [
+            "You have lots of input columns and some of them overlap (like 'total visits' and 'page views' both measuring traffic).",
+            "Your Linear Regression looks great on training data but falls apart on new data.",
+            "You want every column to have a small say, rather than the model picking favourites."
+          ],
+          "when_not": [
+            "You want the model to ignore useless columns entirely — Lasso does that, Ridge doesn't.",
+            "Your data has a clearly curved pattern — neither Ridge nor Linear can capture curves."
+          ],
+          "metrics": {
+            "R²": "How well the model fits your data, scored 0 to 1. Above 0.8 = great. 0.5 to 0.8 = okay. Below 0.5 = weak.",
+            "MAE": "The average size of the model's mistakes, in your data's units. Lower is better.",
+            "CV R²": "The honest score — accuracy on data the model has never seen. Watch this number closely; it should be close to your regular R² (within 0.1 or so). A big gap means the model still isn't generalising well."
+          },
+          "output_tip": "Ridge keeps every column in the model but quietly shrinks the influence of the weak ones. If you'd actually prefer to throw the useless columns out completely, try Lasso — it's better at that.",
+          "complexity": "Low",
+          "training_speed": "Very Fast"
+        },
+        {
+          "id": "lasso",
+          "name": "Lasso Regression",
+          "tag": "Feature Selection",
+          "tag_color": "blue",
+          "summary": "Like Ridge, but with a stronger personality. Lasso doesn't just shrink the influence of weak columns — it switches them off completely, setting their effect to exactly zero. The result is a clean model that uses only the columns that actually matter, which is often much easier to explain.",
+          "when_to_use": [
+            "You have lots of columns but suspect only a handful really matter — Lasso will tell you which.",
+            "You want a simple final model with fewer moving parts.",
+            "You want the model to do the column selection for you, instead of guessing manually."
+          ],
+          "when_not": [
+            "Several of your columns measure similar things — Lasso will randomly keep one and drop the others, which can be misleading.",
+            "You need every column to stay in the model for some reason (e.g. regulatory requirement)."
+          ],
+          "metrics": {
+            "R²": "How well the model fits your data, 0 to 1. Above 0.8 is great, 0.5–0.8 is okay, below 0.5 is weak.",
+            "MAE": "Average prediction error in your data's units. Lower is better.",
+            "CV R²": "The honest score on unseen data — the most important number to look at."
+          },
+          "output_tip": "After Lasso runs, look at which columns it set to zero. Those are the ones it decided to ignore — and that's a free, valuable insight about your data, even if you end up using a different model.",
+          "complexity": "Low",
+          "training_speed": "Fast"
+        },
+        {
+          "id": "elastic_net",
+          "name": "ElasticNet",
+          "tag": "Hybrid Regularisation",
+          "tag_color": "blue",
+          "summary": "A blend of Ridge and Lasso that takes the best of both. It can drop useless columns the way Lasso does, but it handles overlapping columns more fairly the way Ridge does. A safe pick when you can't decide between the two.",
+          "when_to_use": [
+            "You have groups of related columns and want some of them dropped, but not all.",
+            "You've tried Ridge and Lasso separately and neither one quite worked."
+          ],
+          "when_not": [
+            "You want the simplest possible setup — ElasticNet has more dials to tune than Ridge or Lasso alone."
+          ],
+          "metrics": {
+            "R²": "How well the model fits, 0 to 1. Above 0.8 great, 0.5–0.8 okay, below 0.5 weak.",
+            "MAE": "Average prediction error in your data's units. Lower is better.",
+            "CV R²": "The most important number — accuracy on data the model has never seen."
+          },
+          "output_tip": "If ElasticNet beats both Ridge and Lasso clearly, that's a hint your data has groups of related columns that needed this balanced treatment.",
+          "complexity": "Low",
+          "training_speed": "Fast"
+        },
+        {
+          "id": "random_forest_regressor",
+          "name": "Random Forest",
+          "tag": "Ensemble",
+          "tag_color": "green",
+          "summary": "Instead of building one model, this builds hundreds of small ones (called decision trees) and averages their answers. A decision tree is just a flowchart of yes/no questions about your data — like 'is the customer over 40? is their income over $50k?' — that ends in a prediction. Random Forest is like asking 500 of those flowcharts the same question and going with the average answer. Much more reliable than trusting any single one.",
+          "when_to_use": [
+            "Your data has complex patterns that a straight line can't capture (like sales spiking on weekends and holidays, not just because of ad spend).",
+            "You have at least a few hundred rows of data.",
+            "You'd like the model to tell you which input columns matter most — Random Forest is excellent at this."
+          ],
+          "when_not": [
+            "You need predictions in under a millisecond (e.g. for a live website) — this model is slower at responding than simple ones.",
+            "You have very little data (under 100 rows) — it tends to memorise instead of learn."
+          ],
+          "metrics": {
+            "R²": "Fit score, 0 to 1. Above 0.8 great, 0.5–0.8 okay, below 0.5 weak.",
+            "MAE": "Average prediction error in your data's units. Lower is better.",
+            "CV R²": "Honest score on unseen data — should be close to the regular R². Random Forest is naturally good at not overfitting."
+          },
+          "output_tip": "After training, look at the 'feature importance' chart. It ranks your input columns by how much they actually contribute to predictions. This insight alone is often worth running the model just to get.",
+          "complexity": "Medium",
+          "training_speed": "Medium"
+        },
+        {
+          "id": "gradient_boosting_regressor",
+          "name": "Gradient Boosting",
+          "tag": "Ensemble",
+          "tag_color": "green",
+          "summary": "A smarter version of Random Forest. Instead of building lots of trees independently and averaging them, it builds them one at a time — and each new tree is specifically focused on fixing the mistakes the previous trees made. Imagine a relay team where each runner studies where the last one stumbled. The result is often the most accurate model you can get for typical business data.",
+          "when_to_use": [
+            "You want the best possible accuracy and don't mind waiting a bit longer for the model to train.",
+            "Random Forest is already working well and you want to push the score higher.",
+            "You're working with normal business data in a spreadsheet — this is the industry's go-to model for that."
+          ],
+          "when_not": [
+            "Training has to finish in seconds — this is one of the slower models.",
+            "You have very little data — the model is so powerful it can end up memorising instead of learning."
+          ],
+          "metrics": {
+            "R²": "Fit score, 0 to 1. Above 0.8 great, 0.5–0.8 okay, below 0.5 weak.",
+            "MAE": "Average prediction error in your data's units. Lower is better.",
+            "CV R²": "The most important number. If it's much lower than R² (say R² is 0.95 but CV R² is 0.6), the model has memorised your training data and won't work in the real world. Time to dial it back."
+          },
+          "output_tip": "If this model tops the leaderboard AND has a high CV R² (close to its regular R²), it's the strongest possible signal that you have a genuinely good model worth deploying.",
+          "complexity": "High",
+          "training_speed": "Slow"
+        },
+        {
+          "id": "extra_trees_regressor",
+          "name": "Extra Trees",
+          "tag": "Ensemble",
+          "tag_color": "green",
+          "summary": "Random Forest's quicker sibling. It builds trees the same way, but takes shortcuts when deciding how to split the data — it picks split points randomly instead of carefully searching for the best one. The surprising result is a model that's usually just as accurate, but trains noticeably faster.",
+          "when_to_use": [
+            "You want Random Forest-quality results but your data is large and training takes too long.",
+            "You're experimenting and want quick results to compare before committing to a slower model."
+          ],
+          "when_not": [
+            "You need to squeeze out the absolute last bit of accuracy — Random Forest or Gradient Boosting may edge it out."
+          ],
+          "metrics": {
+            "R²": "Fit score, 0 to 1. Above 0.8 great, 0.5–0.8 okay, below 0.5 weak.",
+            "MAE": "Average prediction error in your data's units. Lower is better.",
+            "CV R²": "Honest score on unseen data."
+          },
+          "output_tip": "Compare this directly with Random Forest. If their scores are similar, pick Extra Trees — every time you retrain (e.g. with new data next week), you'll save 2–3× the time.",
+          "complexity": "Medium",
+          "training_speed": "Fast"
+        },
+        {
+          "id": "decision_tree_regressor",
+          "name": "Decision Tree",
+          "tag": "Interpretable",
+          "tag_color": "amber",
+          "summary": "A single flowchart of yes/no questions that leads to a prediction. For example: 'Is the customer over 40? → Yes. Is their income over $50k? → Yes. Predicted spend: $200.' You can literally print it out and trace every decision by hand. It's the easiest model to explain to anyone, but it's not the most accurate.",
+          "when_to_use": [
+            "You need to explain every prediction step-by-step to someone non-technical, like a manager or auditor.",
+            "You want a quick visual way to see which questions matter most.",
+            "You're building a simple set of rules rather than a high-accuracy predictor."
+          ],
+          "when_not": [
+            "Accuracy is your top priority — a single tree gets beaten by ensemble models like Random Forest almost every time.",
+            "Your data is noisy or has lots of small fluctuations — the tree will try to make sense of the randomness and confuse itself."
+          ],
+          "metrics": {
+            "R²": "Fit score, 0 to 1. Above 0.8 great, 0.5–0.8 okay, below 0.5 weak.",
+            "MAE": "Average prediction error in your data's units. Lower is better.",
+            "CV R²": "Honest score on unseen data — usually noticeably lower than R² for trees, because trees love to memorise."
+          },
+          "output_tip": "If R² is high but CV R² is much lower, the tree is too tall — it's memorising rather than learning. Limit its depth to 4–6 levels (a setting called max_depth) and you'll usually get a model that actually works on new data, AND is easier to read.",
+          "complexity": "Low",
+          "training_speed": "Very Fast"
+        },
+        {
+          "id": "knn_regressor",
+          "name": "K-Nearest Neighbors",
+          "tag": "Instance-Based",
+          "tag_color": "purple",
+          "summary": "This model has no formula. To predict a value for a new row, it just looks up the K most similar rows in your training data and averages their values. The 'K' is a number you choose — usually 5 or 10. It's like predicting a customer's spend by finding the 5 most similar customers and averaging what they spent.",
+          "when_to_use": [
+            "Similar rows in your data really do tend to have similar outcomes (e.g. similar customers spend similar amounts).",
+            "Your dataset is small to medium-sized."
+          ],
+          "when_not": [
+            "Your dataset is large — looking up similar rows for every prediction is slow.",
+            "Your input columns have very different number ranges (one in millions, another in decimals) — you must scale them first or this model will be wildly wrong.",
+            "You have many input columns — when there are too many, the idea of 'similar' stops being meaningful."
+          ],
+          "metrics": {
+            "R²": "Fit score, 0 to 1. Above 0.8 great, 0.5–0.8 okay, below 0.5 weak.",
+            "MAE": "Average prediction error in your data's units. Lower is better.",
+            "CV R²": "The key number to watch. This model is very sensitive to the choice of K — if the score is poor, try different K values (3, 5, 7, 10, 15)."
+          },
+          "output_tip": "If this model is performing badly, the fix is almost always the same: rescale your data so every column has a similar range (e.g. all values between 0 and 1). Without that step, columns with bigger numbers completely overpower the smaller ones.",
+          "complexity": "Low",
+          "training_speed": "Very Fast (but slow to make predictions)"
+        },
+        {
+          "id": "svr",
+          "name": "Support Vector Regression",
+          "tag": "Kernel-Based",
+          "tag_color": "purple",
+          "summary": "A more mathematical approach. It tries to fit a line (or a curve) through your data while ignoring small errors — it only pays attention to the points that are hardest to predict. Using a clever technique called a 'kernel', it can model very complex, curvy relationships that simpler models can't handle.",
+          "when_to_use": [
+            "Your dataset is small to medium (under ~10,000 rows) and the pattern is clearly curved or complex.",
+            "You want a non-tree-based alternative to Random Forest or Gradient Boosting.",
+            "You have many input columns but not many rows."
+          ],
+          "when_not": [
+            "Your dataset is large — this model becomes very slow as data grows.",
+            "You need to know which columns matter most — this model can't tell you that."
+          ],
+          "metrics": {
+            "R²": "Fit score, 0 to 1. Above 0.8 great, 0.5–0.8 okay, below 0.5 weak.",
+            "MAE": "Average prediction error in your data's units. Lower is better.",
+            "CV R²": "The main score to trust — how well the model works on new, unseen data."
+          },
+          "output_tip": "If the results are poor, the cause is almost always unscaled data. Like K-Nearest Neighbors, this model is extremely sensitive to column ranges — you must rescale every column to a similar range before training.",
+          "complexity": "High",
+          "training_speed": "Slow"
+        }
+      ]
+    },
+    {
+      "id": "classification",
+      "label": "Classification",
+      "icon": "🏷️",
+      "description": "Use when you want to predict a category — like yes/no, which product tier a customer belongs to, or whether a transaction is fraud. If your answer is a label rather than a number, you're doing classification.",
+      "models": [
+        {
+          "id": "logistic_regression",
+          "name": "Logistic Regression",
+          "tag": "Baseline",
+          "tag_color": "blue",
+          "summary": "Despite the confusing name, this is a classifier — not a regressor. Imagine you have customers plotted on a chart, with churners in red and stayers in green. Logistic Regression draws the straight line that best separates the two groups, and uses how far each new customer is from that line to give a probability — like '78% likely to churn'. It's the standard first model to try for any yes/no question.",
+          "when_to_use": [
+            "You want to predict a category (yes/no, A/B/C) and want a simple, explainable starting point.",
+            "You want a probability alongside the prediction (e.g. '82% likely to buy'), not just a yes/no answer.",
+            "You want a quick benchmark before trying more complex models."
+          ],
+          "when_not": [
+            "The line dividing your categories is curved or twisted — this model only draws straight lines.",
+            "One category is much rarer than the other (e.g. 95% non-fraud vs 5% fraud) — without adjustment, the model will lazily predict 'non-fraud' for everything."
+          ],
+          "metrics": {
+            "Accuracy": "The percentage of predictions that were correct. Above 90% sounds amazing, but be careful — if 95% of your data is 'no', a model that always predicts 'no' gets 95% accuracy while being completely useless. Always check the F1 score below.",
+            "F1 (weighted)": "A smarter score from 0 to 1 that measures both 'did we catch the right cases?' and 'did we avoid false alarms?'. Above 0.8 great, 0.5–0.8 okay, below 0.5 weak. This is the score to trust when one category is rarer than another.",
+            "CV Acc": "Accuracy measured on data the model has never seen — the honest test of whether it'll work in the real world."
+          },
+          "output_tip": "If your categories are unequal (e.g. far more 'no' than 'yes'), trust F1 over Accuracy. A model with 95% Accuracy but 0.3 F1 isn't a good model — it's just exploiting the imbalance.",
+          "complexity": "Low",
+          "training_speed": "Very Fast"
+        },
+        {
+          "id": "random_forest_classifier",
+          "name": "Random Forest",
+          "tag": "Ensemble",
+          "tag_color": "green",
+          "summary": "Builds hundreds of decision trees — flowcharts of yes/no questions about your data — and lets them vote on the answer. Like polling 500 people on whether a customer will churn and going with the majority vote. Much more reliable than asking just one tree.",
+          "when_to_use": [
+            "A reliable, all-purpose first choice for almost any classification problem.",
+            "You have a mix of number columns (like age, income) and category columns (like region, plan type).",
+            "You want to see which input columns matter most for the prediction."
+          ],
+          "when_not": [
+            "You have very few rows of data (under 100) — the trees just memorise.",
+            "You need predictions in milliseconds for a live app — this model is slower at responding."
+          ],
+          "metrics": {
+            "Accuracy": "Percentage of correct predictions.",
+            "F1 (weighted)": "Balanced score from 0 to 1. Above 0.8 great, 0.5–0.8 okay, below 0.5 weak. More reliable than Accuracy when categories are unequal.",
+            "CV Acc": "Accuracy on data the model hasn't seen — tells you whether it'll actually work in practice."
+          },
+          "output_tip": "If CV Acc looks high but F1 is low, the model is good overall but can't reliably catch the rarer category. Check whether one category has far fewer examples — that's almost certainly the cause.",
+          "complexity": "Medium",
+          "training_speed": "Medium"
+        },
+        {
+          "id": "gradient_boosting_classifier",
+          "name": "Gradient Boosting",
+          "tag": "Ensemble",
+          "tag_color": "green",
+          "summary": "Builds trees one at a time, each new one specifically focused on fixing what the previous trees got wrong. It's a continuous-improvement process — the model keeps getting smarter with every round. Often the most accurate model you can get for typical business data in a spreadsheet.",
+          "when_to_use": [
+            "You want the highest possible accuracy and can wait a bit longer for training to finish.",
+            "Your data has complex interactions (e.g. the effect of 'income' depends on 'age', not just income alone).",
+            "You're working with normal business data — customer records, transactions, survey responses."
+          ],
+          "when_not": [
+            "Training has to finish very quickly — this is one of the slower models.",
+            "Your dataset is small — the model is so powerful it can memorise the data instead of learning from it."
+          ],
+          "metrics": {
+            "Accuracy": "Percentage of correct predictions.",
+            "F1 (weighted)": "Balanced score, 0 to 1. Above 0.8 great, 0.5–0.8 okay.",
+            "CV Acc": "The most important number. If it's much lower than your regular Accuracy, the model has been over-tuned and won't work on new data."
+          },
+          "output_tip": "When this model tops the leaderboard with both a high CV Acc and a high F1 score, you've got the strongest possible signal — this is a genuinely good model that's ready for real-world use.",
+          "complexity": "High",
+          "training_speed": "Slow"
+        },
+        {
+          "id": "extra_trees_classifier",
+          "name": "Extra Trees",
+          "tag": "Ensemble",
+          "tag_color": "green",
+          "summary": "Random Forest's quicker cousin. It builds trees using random shortcuts when deciding splits, instead of carefully searching for the best one. The result is usually just as accurate but trains noticeably faster — a great trade-off for big datasets.",
+          "when_to_use": [
+            "You want Random Forest-level quality but your data is large and training takes too long.",
+            "You're running lots of experiments and want quicker turnaround between them."
+          ],
+          "when_not": [
+            "You need every last bit of accuracy — Random Forest's careful approach or Gradient Boosting may edge it out."
+          ],
+          "metrics": {
+            "Accuracy": "Percentage of correct predictions.",
+            "F1 (weighted)": "Balanced score, 0 to 1. Above 0.8 great, 0.5–0.8 okay.",
+            "CV Acc": "How well the model performs on data it hasn't seen before."
+          },
+          "output_tip": "Compare this with Random Forest side by side. If their scores are similar, pick Extra Trees — you'll save 2–3× the training time every time you update with new data.",
+          "complexity": "Medium",
+          "training_speed": "Fast"
+        },
+        {
+          "id": "decision_tree_classifier",
+          "name": "Decision Tree",
+          "tag": "Interpretable",
+          "tag_color": "amber",
+          "summary": "The most human-readable model in this guide. It's literally a flowchart of yes/no questions that ends in a category — like 'Is age over 40? → Yes. Are they on the basic plan? → Yes. Predicted: will churn.' You can trace every prediction step by step on paper. The trade-off is lower accuracy than the ensemble models above.",
+          "when_to_use": [
+            "You need to explain every decision to non-technical people or auditors ('if customer is over 40 AND has 2+ products, predict churn').",
+            "You want to quickly see which questions are best at separating your categories.",
+            "You need a transparent rule-based system as a starting point."
+          ],
+          "when_not": [
+            "Accuracy is your top priority — a single tree almost always loses to ensemble models like Random Forest.",
+            "Your data is noisy or has lots of irrelevant columns — the tree gets distracted by them."
+          ],
+          "metrics": {
+            "Accuracy": "Percentage of correct predictions.",
+            "F1 (weighted)": "Balanced score, 0 to 1. Above 0.8 great, 0.5–0.8 okay.",
+            "CV Acc": "Accuracy on unseen data — usually noticeably lower than training accuracy for trees, because trees love to memorise."
+          },
+          "output_tip": "If there's a big gap between training Accuracy and CV Acc, the tree has too many branches and is memorising. Limiting its depth to 4–5 levels (max_depth setting) usually fixes this AND makes the tree easier to read.",
+          "complexity": "Low",
+          "training_speed": "Very Fast"
+        },
+        {
+          "id": "knn_classifier",
+          "name": "K-Nearest Neighbors",
+          "tag": "Instance-Based",
+          "tag_color": "purple",
+          "summary": "Classifies a new row by finding the K most similar rows in your training data and going with the majority vote. K is a number you choose — usually 5 or 10. It's like saying 'this new customer looks most like our typical churners, so they'll probably churn too.' No formula is learned — it's pure look-up.",
+          "when_to_use": [
+            "Similar rows in your data really do tend to belong to the same category.",
+            "Your dataset is small and you want a simple, no-frills baseline."
+          ],
+          "when_not": [
+            "Your dataset is large — finding similar rows for every prediction gets very slow.",
+            "Your columns have very different number ranges (one in thousands, another between 0 and 1) — you MUST rescale them first.",
+            "You have many input columns — 'similar' becomes meaningless when there are too many."
+          ],
+          "metrics": {
+            "Accuracy": "Percentage of correct predictions.",
+            "F1 (weighted)": "Balanced score, 0 to 1. Above 0.8 great, 0.5–0.8 okay.",
+            "CV Acc": "The key score. If it's low, try different values of K (the number of neighbours to look at)."
+          },
+          "output_tip": "Bad results from this model are almost always caused by unscaled data. Any column with much bigger numbers will drown out everything else. Rescaling all columns to the same range is the single most important fix.",
+          "complexity": "Low",
+          "training_speed": "Very Fast (but slow to make predictions)"
+        },
+        {
+          "id": "svc",
+          "name": "Support Vector Classifier",
+          "tag": "Kernel-Based",
+          "tag_color": "purple",
+          "summary": "Tries to draw the widest possible 'road' between two categories — imagine two groups of dots on a chart and the model finds the widest gap that separates them, leaving as much breathing room as possible on both sides. Using a 'kernel', it can also draw curved boundaries for complex data.",
+          "when_to_use": [
+            "Your dataset is small to medium (under ~10,000 rows) and the categories are reasonably distinct.",
+            "You have many columns relative to rows — this model handles that well.",
+            "You're solving a simple two-category (yes/no) problem."
+          ],
+          "when_not": [
+            "Your dataset is large — this model becomes painfully slow as rows grow.",
+            "You need probability scores ('82% likely') alongside predictions — this model doesn't give those by default.",
+            "You need fast, real-time predictions at high volume."
+          ],
+          "metrics": {
+            "Accuracy": "Percentage of correct predictions.",
+            "F1 (weighted)": "Balanced score, 0 to 1. Above 0.8 great, 0.5–0.8 okay.",
+            "CV Acc": "The main number to trust — this model can easily memorise data if not tuned carefully."
+          },
+          "output_tip": "If the results are poor, unscaled data is almost always the culprit. Like KNN, this model needs every column on the same scale before training. This step is non-negotiable.",
+          "complexity": "High",
+          "training_speed": "Slow"
+        },
+        {
+          "id": "gaussian_nb",
+          "name": "Gaussian Naïve Bayes",
+          "tag": "Probabilistic",
+          "tag_color": "amber",
+          "summary": "A probability-based model that asks: 'given what I see in this row, which category is most likely?' It assumes every input column works independently of the others (the 'naïve' part — it's almost never perfectly true, but it works surprisingly well anyway). It's lightning fast and very stable on small datasets.",
+          "when_to_use": [
+            "You have very little data — fancier models would memorise it, but this one stays steady.",
+            "Your input columns are mostly unrelated to each other (e.g. unrelated sensor readings, or word counts in text).",
+            "You need an answer immediately and don't have time to tune anything."
+          ],
+          "when_not": [
+            "Your input columns are strongly related to each other — the 'independent' assumption breaks down and predictions get unreliable.",
+            "Your column values are very lopsided (e.g. mostly zeros with a few huge spikes)."
+          ],
+          "metrics": {
+            "Accuracy": "Percentage of correct predictions.",
+            "F1 (weighted)": "Balanced score, 0 to 1. Above 0.8 great, 0.5–0.8 okay.",
+            "CV Acc": "Accuracy on unseen data — usually stable, since this model rarely overfits."
+          },
+          "output_tip": "If this simple model surprisingly beats your ensemble models, that's a good sign — it means your columns are well-behaved and independent, and the whole problem is easier than it looked.",
+          "complexity": "Low",
+          "training_speed": "Very Fast"
+        },
+        {
+          "id": "adaboost_classifier",
+          "name": "AdaBoost",
+          "tag": "Boosting",
+          "tag_color": "green",
+          "summary": "Builds a sequence of simple models, where each new one pays extra attention to the rows the previous models got wrong. Like a study group where each session focuses on the questions everyone failed last time. It works very well — but only if your data is clean.",
+          "when_to_use": [
+            "Your data is clean with very few errors or mislabelled rows — AdaBoost shines here.",
+            "You're working on a two-category (yes/no) problem.",
+            "Gradient Boosting is too slow but you still want a boosting-style approach."
+          ],
+          "when_not": [
+            "Your data has errors or mislabelled rows — AdaBoost will fixate on those mistakes and hurt itself.",
+            "One category has far fewer examples than the other — balance the data first or AdaBoost will struggle."
+          ],
+          "metrics": {
+            "Accuracy": "Percentage of correct predictions.",
+            "F1 (weighted)": "Balanced score, 0 to 1. Above 0.8 great, 0.5–0.8 okay.",
+            "CV Acc": "Watch for a large gap from training Accuracy — if it appears, your data probably has noisy or mislabelled rows."
+          },
+          "output_tip": "If AdaBoost performs much worse than Gradient Boosting, the most likely reason is data quality. Check your target column for mistakes or inconsistencies — AdaBoost is the model most sensitive to bad labels.",
+          "complexity": "Medium",
+          "training_speed": "Medium"
+        }
+      ]
+    },
+    {
+      "id": "time_series",
+      "label": "Time Series",
+      "icon": "📅",
+      "description": "Use when your data is ordered by time (daily, weekly, monthly) and you want to predict future values — like next month's sales, tomorrow's website visits, or next week's inventory needs.",
+      "models": [
+        {
+          "id": "lr_lag",
+          "name": "Linear Regression (Lag Features)",
+          "tag": "Lag-Based",
+          "tag_color": "blue",
+          "summary": "A clever trick that turns a forecasting problem into a regular prediction problem. It creates new columns by looking back in time — 'what was the value 1 month ago? 2 months ago? 3 months ago?' — and uses those past values as inputs to a Linear Regression model. Simple, quick, and easy to explain.",
+          "when_to_use": [
+            "Your values follow a general upward or downward trend over time (e.g. steadily growing sales).",
+            "You want a fast, understandable first forecast as a starting benchmark.",
+            "You want a model that runs on standard tools without any extra software."
+          ],
+          "when_not": [
+            "Your data has strong repeating seasonal patterns (always higher in December, always lower in January) — past values alone won't capture that without help.",
+            "You have fewer than ~30 data points — not enough history for the model to learn from."
+          ],
+          "metrics": {
+            "R²": "Fit score on the forecast, 0 to 1. Above 0.8 great, 0.5–0.8 okay, below 0.5 weak.",
+            "MAE": "Average forecast error in your data's units. If you're forecasting monthly revenue in $ and MAE is 5,000, your forecasts are typically $5,000 off. Lower is better.",
+            "CV R²": "Forecast accuracy tested on time periods the model hasn't seen — the most honest measure of forecast quality."
+          },
+          "output_tip": "Look at the predictions chart. If the forecast follows the overall trend but consistently misses the seasonal highs and lows, you can improve it by adding 'month' or 'quarter' as an extra input column — or switch to Exponential Smoothing.",
+          "complexity": "Low",
+          "training_speed": "Very Fast"
+        },
+        {
+          "id": "exponential_smoothing",
+          "name": "Exponential Smoothing",
+          "tag": "Statistical",
+          "tag_color": "amber",
+          "summary": "A classic, well-proven forecasting method (also called Holt-Winters) that's been used for decades. It captures both the long-term trend and repeating seasonal patterns by averaging past values — but giving more weight to recent ones. Think of it as a smart moving average that knows last month matters more than last year.",
+          "when_to_use": [
+            "Your data has clear repeating patterns — sales always spiking in Q4, traffic always dipping on weekends.",
+            "Your values are relatively stable or growing at a steady rate.",
+            "You want a trustworthy, industry-standard method that's easy to defend."
+          ],
+          "when_not": [
+            "The 'statsmodels' Python library isn't installed — this model won't run without it.",
+            "Your values jump around unpredictably with no clear pattern.",
+            "You need to forecast many months out without re-training along the way — accuracy degrades over long horizons."
+          ],
+          "metrics": {
+            "R²": "Fit score, 0 to 1. Above 0.8 great, 0.5–0.8 okay, below 0.5 weak.",
+            "MAE": "Average forecast error in your data's units. Lower is better.",
+            "CV R²": "Forecast accuracy on time periods the model hasn't seen — the most honest score."
+          },
+          "output_tip": "If this model beats the lag-based one clearly, that confirms your data has real seasonal patterns. That's a strong signal this is the right model to use in production.",
+          "complexity": "Medium",
+          "training_speed": "Fast"
+        }
+      ]
+    }
+  ]
+}

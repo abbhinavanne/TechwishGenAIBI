@@ -1,0 +1,14 @@
+flask
+flask-cors
+gunicorn
+python-dotenv
+openai
+anthropic
+pandas
+numpy
+scikit-learn
+snowflake-connector-python
+pyodbc
+databricks-sql-connector
+statsmodels
+google-generativeai

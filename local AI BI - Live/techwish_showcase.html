@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Techwish BI & AI Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+/* ── THEME TOKENS ───────────────────────────────────────────── */
+[data-theme="dark"]{
+  --red:#D4202C;--bg:#07090E;--bg2:#0C0F18;--surface:#111622;
+  --border:#1C2234;--border2:#26304A;
+  --text:#EDF0F8;--text2:#8B94AE;--text3:#4E5870;
+  --green:#19C26A;--blue:#3B7EF6;--amber:#F59E0B;
+  --purple:#8B5CF6;--cyan:#0EA5E9;
+  --toggle-bg:#1C2234;--toggle-knob:#EDF0F8;--toggle-icon-show:block;
+  --glow-red:rgba(212,32,44,0.10);--glow-blue:rgba(59,126,246,0.06);
+  --noise-opacity:0.7;--grid-opacity:0.28;
+}
+[data-theme="light"]{
+  --red:#C01822;--bg:#F5F6FA;--bg2:#ECEEF4;--surface:#FFFFFF;
+  --border:#D9DCE8;--border2:#C4C9D8;
+  --text:#111622;--text2:#3D4560;--text3:#7A8299;
+  --green:#15A357;--blue:#2563EB;--amber:#D97706;
+  --purple:#6D28D9;--cyan:#0284C7;
+  --toggle-bg:#D9DCE8;--toggle-knob:#111622;--toggle-icon-show:block;
+  --glow-red:rgba(192,24,34,0.06);--glow-blue:rgba(37,99,235,0.04);
+  --noise-opacity:0.25;--grid-opacity:0.15;
+}
+
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:14px;line-height:1.6;
+  overflow-x:hidden;transition:background 0.25s,color 0.25s;
+}
+body::after{
+  content:'';position:fixed;inset:0;
+  background-image:linear-gradient(var(--border) 1px,transparent 1px),
+                   linear-gradient(90deg,var(--border) 1px,transparent 1px);
+  background-size:72px 72px;opacity:var(--grid-opacity);
+  pointer-events:none;z-index:0;transition:opacity 0.25s;
+}
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:0;opacity:var(--noise-opacity);transition:opacity 0.25s;
+}
+.wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 36px}
+
+/* ── THEME TOGGLE ───────────────────────────────────────────── */
+.theme-bar{
+  position:sticky;top:0;z-index:100;
+  display:flex;justify-content:flex-end;
+  padding:12px 36px;
+  background:transparent;
+}
+.theme-toggle{
+  display:flex;align-items:center;gap:9px;
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:30px;padding:6px 14px 6px 10px;
+  cursor:pointer;transition:all 0.2s;user-select:none;
+}
+.theme-toggle:hover{border-color:var(--red);background:var(--bg2)}
+.tt-track{
+  width:34px;height:18px;border-radius:9px;
+  background:var(--toggle-bg);border:1px solid var(--border2);
+  position:relative;transition:background 0.25s;flex-shrink:0;
+}
+.tt-knob{
+  position:absolute;top:2px;left:2px;
+  width:12px;height:12px;border-radius:50%;
+  background:var(--red);transition:transform 0.25s,background 0.25s;
+}
+[data-theme="light"] .tt-knob{transform:translateX(16px)}
+.tt-label{
+  font-family:'DM Mono',monospace;font-size:10px;font-weight:500;
+  letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);
+}
+.tt-icon{font-size:13px;line-height:1}
+
+/* ── HERO ───────────────────────────────────────────────────── */
+.hero{padding:64px 0 68px;position:relative;overflow:hidden}
+.hero-glow{position:absolute;top:-160px;right:-260px;width:700px;height:700px;background:radial-gradient(circle,var(--glow-red) 0%,transparent 65%);pointer-events:none}
+.hero-glow2{position:absolute;bottom:-100px;left:-100px;width:400px;height:400px;background:radial-gradient(circle,var(--glow-blue) 0%,transparent 65%);pointer-events:none}
+.hero-logo{height:38px;width:auto;object-fit:contain;margin-bottom:36px;display:block;opacity:0;animation:up 0.5s ease 0.05s both}
+[data-theme="light"] .hero-logo{filter:invert(1) hue-rotate(180deg) brightness(0.15)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'DM Mono',monospace;font-size:10.5px;font-weight:500;letter-spacing:2.2px;text-transform:uppercase;color:var(--red);border:1px solid rgba(212,32,44,0.28);background:rgba(212,32,44,0.06);padding:5px 14px;border-radius:20px;margin-bottom:30px;opacity:0;animation:up 0.5s ease 0.1s both}
+.eyebrow::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--red);animation:pulse 1.8s ease infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.35;transform:scale(0.65)}}
+.hero-title{font-family:'Syne',sans-serif;font-size:clamp(44px,6.5vw,80px);font-weight:800;line-height:0.95;letter-spacing:-2.5px;margin-bottom:14px;opacity:0;animation:up 0.5s ease 0.15s both}
+.hero-title .stroke{color:transparent;-webkit-text-stroke:1.5px rgba(212,32,44,0.4)}
+.hero-title .grad{background:linear-gradient(135deg,var(--red) 0%,#FF6B74 55%,#FF9A9E 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-sub{font-size:16.5px;color:var(--text2);max-width:580px;line-height:1.75;margin-bottom:10px;font-weight:300;opacity:0;animation:up 0.5s ease 0.2s both}
+.hero-note{font-size:12.5px;color:var(--text3);margin-bottom:52px;font-style:italic;opacity:0;animation:up 0.5s ease 0.22s both}
+.hero-stats{display:flex;gap:0;opacity:0;animation:up 0.5s ease 0.28s both;border:1px solid var(--border2);border-radius:14px;overflow:hidden;width:fit-content}
+.stat{padding:18px 28px;border-right:1px solid var(--border2);background:rgba(255,255,255,0.015)}
+[data-theme="light"] .stat{background:rgba(0,0,0,0.015)}
+.stat:last-child{border-right:none}
+.stat-val{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--text);line-height:1;letter-spacing:-0.5px}
+.stat-lbl{font-size:10.5px;color:var(--text3);margin-top:5px;font-weight:500;letter-spacing:0.3px}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── DIVIDER ─────────────────────────────────────────────────── */
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--border2) 30%,var(--border2) 70%,transparent)}
+
+/* ── SECTION ─────────────────────────────────────────────────── */
+.section{padding:68px 0}
+.sec-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--text3);margin-bottom:36px;display:flex;align-items:center;gap:14px}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ── FLOW ────────────────────────────────────────────────────── */
+.flow-box{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:36px;position:relative;overflow:hidden}
+.flow-box::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 55% 55% at 50% 50%,rgba(59,126,246,0.04),transparent);pointer-events:none}
+.flow-headline{font-family:'Syne',sans-serif;font-size:14.5px;font-weight:700;margin-bottom:28px;display:flex;align-items:center;gap:10px;color:var(--text)}
+.flow-row{display:flex;align-items:center;justify-content:space-between;gap:0}
+.flow-node{flex:1;background:var(--bg);border:1px solid var(--border2);border-radius:12px;padding:16px 12px;text-align:center;transition:background 0.25s}
+.fni{font-size:20px;margin-bottom:6px}
+.fnn{font-family:'Syne',sans-serif;font-size:11.5px;font-weight:700;color:var(--text)}
+.fns{font-size:10px;color:var(--text3);margin-top:3px}
+.flow-arr{flex-shrink:0;width:36px;position:relative;display:flex;align-items:center;justify-content:center}
+.flow-arr::before{content:'';position:absolute;top:50%;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--border2),var(--blue),var(--border2))}
+.flow-arr span{font-size:10px;color:var(--text3);position:relative;z-index:1;background:var(--surface);padding:0 3px}
+.flow-hub{flex-shrink:0;width:110px;background:linear-gradient(135deg,rgba(59,126,246,0.14),rgba(212,32,44,0.14));border:1px solid var(--border2);border-radius:16px;padding:20px 12px;text-align:center}
+.fhi{font-size:26px;margin-bottom:6px}
+.fhn{font-family:'Syne',sans-serif;font-size:10.5px;font-weight:800;color:var(--text);letter-spacing:0.5px}
+
+/* ── MODULE GRID ─────────────────────────────────────────────── */
+.mod-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--border);border-radius:20px;overflow:hidden;border:1px solid var(--border)}
+.mod{background:var(--bg2);padding:36px 32px;position:relative;overflow:hidden;transition:background 0.2s}
+.mod:hover{background:var(--surface)}
+.mod::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--mac,var(--red));transform:scaleX(0);transform-origin:left;transition:transform 0.3s ease}
+.mod:hover::before{transform:scaleX(1)}
+.m-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:20px;background:var(--mib,rgba(212,32,44,0.1));border:1px solid var(--mibd,rgba(212,32,44,0.2))}
+.m-name{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:6px;color:var(--text)}
+.m-desc{font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.65;font-weight:300}
+.caps{display:flex;flex-direction:column;gap:7px}
+.cap{display:flex;align-items:flex-start;gap:9px;font-size:12.5px;color:var(--text2);line-height:1.5}
+.cd{width:5px;height:5px;border-radius:50%;background:var(--cdot,var(--red));flex-shrink:0;margin-top:6px}
+.mode-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;margin-bottom:16px}
+.mbox{background:var(--bg);border:1px solid var(--border2);border-radius:10px;padding:14px 16px;transition:background 0.25s}
+.mbox-t{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--text);margin-bottom:5px}
+.mbox-d{font-size:11.5px;color:var(--text3);line-height:1.5}
+.chips{display:flex;gap:7px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:5px;font-family:'DM Mono',monospace;font-size:10.5px;font-weight:500;padding:5px 10px;border-radius:7px;background:var(--bg);border:1px solid var(--border2);color:var(--text2)}
+.chip.base{border-color:rgba(212,32,44,0.4);background:rgba(212,32,44,0.06);color:var(--red)}
+.chip.out{background:rgba(25,194,106,0.08);border-color:rgba(25,194,106,0.2);color:var(--green)}
+.chip-sep{font-size:13px;color:var(--text3)}
+.gb{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;padding:4px 12px;border-radius:20px;background:rgba(59,126,246,0.1);border:1px solid rgba(59,126,246,0.22);color:var(--blue);margin-top:16px}
+
+/* ── DEMO STRIP ──────────────────────────────────────────────── */
+.demo-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--border);border-radius:16px;overflow:hidden;border:1px solid var(--border)}
+.dc{background:var(--bg2);padding:24px 20px;transition:background 0.25s}
+.dcl{font-family:'DM Mono',monospace;font-size:9.5px;letter-spacing:1.8px;text-transform:uppercase;color:var(--text3);margin-bottom:14px}
+.lb-row{display:flex;align-items:center;justify-content:space-between;padding:7px 9px;border-radius:7px;font-size:12px;margin-bottom:3px}
+.lb-row.top{background:rgba(14,165,233,0.07);border:1px solid rgba(14,165,233,0.12)}
+.lb-row.reg{background:var(--bg);border:1px solid var(--border)}
+.lb-name{font-weight:700;color:var(--text);display:flex;align-items:center;gap:6px}
+.lb-val{font-family:'DM Mono',monospace;font-size:11.5px;color:var(--green)}
+.lb-val.b{color:var(--amber)}
+.ins-card{background:linear-gradient(135deg,rgba(59,126,246,0.06),rgba(139,92,246,0.05));border:1px solid rgba(59,126,246,0.14);border-radius:10px;padding:14px;line-height:1.6}
+.ins-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:12.5px}
+.ins-val{font-family:'DM Mono',monospace;font-size:12px;color:var(--text)}
+.badge{display:inline-block;padding:1px 8px;border-radius:20px;font-size:10.5px;font-weight:700}
+.badge.hi{background:rgba(25,194,106,0.14);color:var(--green);border:1px solid rgba(25,194,106,0.18)}
+.badge.st{background:rgba(59,126,246,0.1);color:var(--blue);border:1px solid rgba(59,126,246,0.18)}
+.imp-row{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.imp-lbl{font-size:10px;color:var(--text3);width:96px;text-align:right;flex-shrink:0;font-family:'DM Mono',monospace}
+.imp-track{flex:1;background:var(--border);border-radius:2px;height:9px;overflow:hidden}
+.imp-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--blue));border-radius:2px}
+.imp-num{font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;width:28px}
+.f3r{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.f3i{flex:1;background:var(--bg);border:1px solid var(--border2);border-radius:7px;padding:7px 10px;font-size:11px;color:var(--text2)}
+.f3a{font-size:11px;font-family:'DM Mono',monospace;flex-shrink:0}
+.f3o{border-radius:7px;padding:6px 11px;font-size:10.5px;font-family:'DM Mono',monospace;white-space:nowrap;font-weight:600}
+.f3dax{background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.24);color:#A78BFA}
+.f3sql{background:rgba(59,126,246,0.1);border:1px solid rgba(59,126,246,0.24);color:#79C0FF}
+.ct-select{background:var(--bg);border:1px solid var(--border2);border-radius:7px;padding:5px 10px;font-size:11.5px;color:var(--text2);font-family:'DM Mono',monospace;width:100%;margin-bottom:8px}
+.ct-title{font-size:11px;color:var(--text);font-weight:700;margin-bottom:7px;line-height:1.4}
+.chart-mini{display:flex;gap:3px;align-items:flex-end;height:50px;background:var(--bg);border:1px solid var(--border2);border-radius:7px;padding:8px;margin-bottom:6px}
+.cm-bar{flex:1;border-radius:2px 2px 0 0;background:rgba(59,126,246,0.5)}
+.chart-legend{display:flex;gap:10px}
+.cl-item{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text3)}
+.cl-bar{width:10px;height:8px;border-radius:2px;background:rgba(59,126,246,0.5)}
+.cl-line{width:10px;height:2px;background:var(--red)}
+.mr{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-radius:7px;margin-bottom:4px;font-size:11.5px}
+.mr.n{background:var(--bg);border:1px solid var(--border2);color:var(--text2)}
+.mr.g{background:rgba(25,194,106,0.07);border:1px solid rgba(25,194,106,0.18);color:var(--green);font-weight:600}
+.mv{font-family:'DM Mono',monospace;font-size:11px}
+.mv.p{color:var(--green)}.mv.m{color:var(--red)}
+
+/* ── GUIDED UX ───────────────────────────────────────────────── */
+.ux-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--border);border-radius:16px;overflow:hidden;border:1px solid var(--border)}
+.ux-cell{background:var(--bg2);padding:24px 20px;transition:background 0.25s}
+.ux-num{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:var(--border2);line-height:1;margin-bottom:10px}
+.ux-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px}
+.ux-desc{font-size:12px;color:var(--text3);line-height:1.6}
+.ux-tag{display:inline-block;margin-top:10px;font-size:10.5px;font-weight:600;padding:3px 10px;border-radius:20px;background:var(--bg);border:1px solid var(--border2);color:var(--text3);font-family:'DM Mono',monospace}
+.toast-demo{background:var(--surface);border:1px solid var(--border2);border-radius:10px;padding:10px 14px;display:flex;align-items:flex-start;gap:9px;margin-top:12px}
+.td-title{font-size:11.5px;font-weight:700;color:var(--text);margin-bottom:2px}
+.td-msg{font-size:10.5px;color:var(--text3);line-height:1.5}
+.td-action{display:inline-block;margin-top:5px;font-size:10.5px;font-weight:700;color:var(--red)}
+.action-btn{padding:4px 11px;border-radius:6px;font-size:11px;font-weight:700;border:1px solid rgba(37,99,235,0.3);background:rgba(37,99,235,0.07);color:var(--blue);display:inline-block}
+.copy-btn-demo{padding:4px 11px;border-radius:6px;font-size:11px;font-weight:700;border:1px solid var(--border2);background:var(--surface);color:var(--text3);display:inline-block}
+
+/* ── FOOTER ──────────────────────────────────────────────────── */
+.footer{padding:44px 0 64px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px}
+.footer-tag{font-size:12px;color:var(--text3);margin-top:4px}
+.pills{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.pill{font-size:10.5px;font-weight:600;padding:4px 11px;border-radius:20px;border:1px solid var(--border2);color:var(--text3);font-family:'DM Mono',monospace;letter-spacing:0.2px}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+</style>
+</head>
+<body>
+
+<!-- THEME TOGGLE BAR -->
+<div class="theme-bar">
+  <div class="theme-toggle" onclick="toggleTheme()" role="button" aria-label="Toggle theme">
+    <span class="tt-icon" id="tt-icon">🌙</span>
+    <div class="tt-track"><div class="tt-knob"></div></div>
+    <span class="tt-label" id="tt-label">Dark</span>
+  </div>
+</div>
+
+<!-- HERO -->
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-glow"></div><div class="hero-glow2"></div>
+    <img src="Techwish Logo White.png" alt="Techwish" class="hero-logo">
+    <div class="eyebrow">Enterprise Data Intelligence Platform</div>
+    <h1 class="hero-title">BI <span class="stroke">&</span> AI<br><span class="grad">Platform</span></h1>
+    <p class="hero-sub">Translate, validate, and predict — AI-powered DAX ↔ SQL intelligence with live database execution and no-code ML, schema-aware from the ground up.</p>
+    <p class="hero-note">Model merging &amp; cleanup included.</p>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-val">4</div><div class="stat-lbl">Core Modules</div></div>
+      <div class="stat"><div class="stat-val">19+</div><div class="stat-lbl">ML Models</div></div>
+      <div class="stat"><div class="stat-val">3</div><div class="stat-lbl">DB Connectors</div></div>
+      <div class="stat"><div class="stat-val" style="font-size:18px;line-height:1.2;letter-spacing:-0.3px">3 Flows</div><div class="stat-lbl">AI Translation</div></div>
+      <div class="stat"><div class="stat-val" style="font-size:16px;line-height:1.2;letter-spacing:-0.3px">Guided</div><div class="stat-lbl">Workflow UX</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- GLOBAL SOURCES -->
+<div class="wrap">
+  <div class="section">
+    <div class="sec-label">Global Sources</div>
+    <div class="flow-box">
+      <div class="flow-headline"><span>🌐</span>Upload once, use everywhere — one PBIP file or database connection powers all modules automatically</div>
+      <div class="flow-row">
+        <div class="flow-node"><div class="fni">📦</div><div class="fnn">PBIP .zip</div><div class="fns">Schema + Measures</div></div>
+        <div class="flow-arr"><span>→</span></div>
+        <div class="flow-hub"><div class="fhi">⚡</div><div class="fhn">GLOBAL<br>SESSION</div></div>
+        <div class="flow-arr"><span>→</span></div>
+        <div class="flow-node"><div class="fni">✨</div><div class="fnn">AI Assistant</div><div class="fns">File or DB</div></div>
+        <div class="flow-arr"><span></span></div>
+        <div class="flow-node"><div class="fni">🔌</div><div class="fnn">DB Validate</div><div class="fns">DB required</div></div>
+        <div class="flow-arr"><span></span></div>
+        <div class="flow-node"><div class="fni">🤖</div><div class="fnn">ML Studio</div><div class="fns">File or DB</div></div>
+        <div class="flow-arr"><span></span></div>
+        <div class="flow-node"><div class="fni">🔀</div><div class="fnn">Merge &amp; Clean</div><div class="fns">PBIP only</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- MODULES -->
+<div class="wrap">
+  <div class="section">
+    <div class="sec-label">Platform Modules</div>
+    <div class="mod-grid">
+
+      <!-- AI ASSISTANT -->
+      <div class="mod" style="--mac:#8B5CF6;--mib:rgba(139,92,246,0.1);--mibd:rgba(139,92,246,0.2)">
+        <div class="m-icon">✨</div>
+        <div class="m-name">AI Assistant</div>
+        <div class="m-desc">Schema-aware DAX and SQL generation, validation, and model analysis. Three distinct translation flows — powered by LLM with RAG-based schema retrieval and prompt caching.</div>
+        <div class="caps">
+          <div class="cap"><div class="cd" style="--cdot:#8B5CF6"></div><span><strong style="color:var(--text)">Text → DAX</strong> — describe a measure in plain English, get production DAX</span></div>
+          <div class="cap"><div class="cd" style="--cdot:#8B5CF6"></div><span><strong style="color:var(--text)">Text → SQL</strong> — describe a query in plain English, get SQL</span></div>
+          <div class="cap"><div class="cd" style="--cdot:#8B5CF6"></div><span><strong style="color:var(--text)">DAX → SQL</strong> — paste a DAX measure, get equivalent SQL to run live on DB</span></div>
+          <div class="cap"><div class="cd" style="--cdot:#8B5CF6"></div><span>Validate DAX against your actual schema — explain business logic, get detailed feedback</span></div>
+          <div class="cap"><div class="cd" style="--cdot:#8B5CF6"></div><span>Validate all model relationships at once</span></div>
+          <div class="cap"><div class="cd" style="--cdot:#8B5CF6"></div><span>Inline <strong style="color:var(--text)">▶ Run in DB</strong> and <strong style="color:var(--text)">🧮 Validate</strong> buttons in every code block response</span></div>
+          <div class="cap"><div class="cd" style="--cdot:#8B5CF6"></div><span>Semantic retrieval — only relevant schema chunks sent to LLM (~80% token reduction)</span></div>
+          <div class="cap"><div class="cd" style="--cdot:#8B5CF6"></div><span>Quick-prompt chips · no re-upload — reads from global session</span></div>
+        </div>
+        <div class="gb">🌐 Reads from Global Source</div>
+      </div>
+
+      <!-- DB VALIDATE -->
+      <div class="mod" style="--mac:#3B7EF6;--mib:rgba(59,126,246,0.1);--mibd:rgba(59,126,246,0.2)">
+        <div class="m-icon">🔌</div>
+        <div class="m-name">DB Connect &amp; Validate</div>
+        <div class="m-desc">Two tools in one: validate DAX by running its SQL equivalent, and execute free-form SQL queries with smart auto-charting.</div>
+        <div class="mode-pair">
+          <div class="mbox"><div class="mbox-t">🧮 DAX → SQL Validator</div><div class="mbox-d">Paste DAX → translates to formatted SQL → runs on live DB → result + chart</div></div>
+          <div class="mbox"><div class="mbox-t">▶️ SQL Query Runner</div><div class="mbox-d">Paste SQL → runs on DB → deterministic title → smart chart type → export PNG or CSV</div></div>
+        </div>
+        <div class="caps">
+          <div class="cap"><div class="cd" style="--cdot:#3B7EF6"></div><span><strong style="color:var(--text)">Snowflake</strong> (SSO + Password auth) · <strong style="color:var(--text)">SQL Server</strong> (ODBC) · <strong style="color:var(--text)">Databricks</strong></span></div>
+          <div class="cap"><div class="cd" style="--cdot:#3B7EF6"></div><span>Multi-series queries auto-detected → <strong style="color:var(--text)">Bar + Line combo</strong> with dual Y-axis</span></div>
+          <div class="cap"><div class="cd" style="--cdot:#3B7EF6"></div><span>Chart title generated deterministically from SQL — no AI needed</span></div>
+          <div class="cap"><div class="cd" style="--cdot:#3B7EF6"></div><span>Chart type dropdown: Bar · Bar+Line · Line · Pie · Doughnut · Table</span></div>
+          <div class="cap"><div class="cd" style="--cdot:#3B7EF6"></div><span>Only SELECT permitted — SQL injection prevention enforced server-side</span></div>
+        </div>
+      </div>
+
+      <!-- ML STUDIO -->
+      <div class="mod" style="--mac:#0EA5E9;--mib:rgba(14,165,233,0.1);--mibd:rgba(14,165,233,0.22)">
+        <div class="m-icon">🤖</div>
+        <div class="m-name">ML Studio</div>
+        <div class="m-desc">No-code machine learning on your BI data — from schema-only code generation to full train, evaluate, export, and predict.</div>
+        <div class="mode-pair">
+          <div class="mbox"><div class="mbox-t">📄 Schema Mode</div><div class="mbox-d">PBIP only → ready-to-run Python pipeline to execute locally or in Power BI</div></div>
+          <div class="mbox"><div class="mbox-t">🗄️ Data Mode</div><div class="mbox-d">Live DB → trains models · leaderboard · feature importances · predictions · export</div></div>
+        </div>
+        <div class="caps">
+          <div class="cap"><div class="cd" style="--cdot:#0EA5E9"></div><span>Regression · Classification · Time Series — 19+ models across all types</span></div>
+          <div class="cap"><div class="cd" style="--cdot:#0EA5E9"></div><span>Multi-table joins · configurable feature columns · row limit</span></div>
+          <div class="cap"><div class="cd" style="--cdot:#0EA5E9"></div><span>Model Leaderboard: R², MAE, CV R² — best model auto-ranked</span></div>
+          <div class="cap"><div class="cd" style="--cdot:#0EA5E9"></div><span>Deterministic Model Summary + Insight card — no AI API needed</span></div>
+          <div class="cap"><div class="cd" style="--cdot:#0EA5E9"></div><span>Predictions toggle: Graph → export PNG · Table → export CSV</span></div>
+          <div class="cap"><div class="cd" style="--cdot:#0EA5E9"></div><span>Downloads ready-to-run Python script (.py)</span></div>
+        </div>
+        <div class="gb" style="background:rgba(14,165,233,0.1);border-color:rgba(14,165,233,0.22);color:var(--cyan)">🌐 Reads from Global Source</div>
+      </div>
+
+      <!-- MERGE & CLEAN -->
+      <div class="mod" style="--mac:#D4202C">
+        <div class="m-icon">🔀</div>
+        <div class="m-name">Merge &amp; Clean</div>
+        <div class="m-desc">Intelligently merge multiple PBIP files or clean a single one — dependency-aware DAX cleanup with atomic writes and full audit trail.</div>
+        <div class="chips">
+          <div class="chip base">📦 report_a.zip <span style="opacity:0.6;font-size:9px">(base)</span></div>
+          <div class="chip-sep">+</div>
+          <div class="chip">📦 report_b.zip</div>
+          <div class="chip-sep">→</div>
+          <div class="chip out">✅ merged.zip</div>
+        </div>
+        <div class="caps" style="margin-top:18px">
+          <div class="cap"><div class="cd"></div><span>1 file → Clean mode · 2+ files → Merge mode — auto-detected on upload</span></div>
+          <div class="cap"><div class="cd"></div><span>Merges measures, calculated columns, bookmarks, images &amp; more</span></div>
+          <div class="cap"><div class="cd"></div><span>Calculated columns namespaced by <code style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text3)">table|column</code> — cross-table collision-safe</span></div>
+          <div class="cap"><div class="cd"></div><span>Dependency-aware cleanup — resolves transitive references before deleting</span></div>
+          <div class="cap"><div class="cd"></div><span>Base always wins on conflict · timestamped backups · atomic writes</span></div>
+          <div class="cap"><div class="cd"></div><span>Merge + Clean in a single pass · generates summary .txt reports</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- LIVE OUTPUT EXAMPLES -->
+<div class="wrap">
+  <div class="section">
+    <div class="sec-label">Live Output Examples</div>
+    <div class="demo-strip">
+
+      <div class="dc">
+        <div class="dcl">🏆 Model Leaderboard</div>
+        <div class="lb-row top"><div class="lb-name"><span>👑</span> Random Forest</div><div class="lb-val">0.8939</div></div>
+        <div class="lb-row reg"><div class="lb-name">Gradient Boosting</div><div class="lb-val b">0.8876</div></div>
+        <div class="lb-row reg"><div class="lb-name">Extra Trees</div><div class="lb-val b">0.8712</div></div>
+        <div style="margin-top:10px;font-size:10.5px;color:var(--text3)">R² · MAE · CV R² — best model auto-ranked and highlighted</div>
+      </div>
+
+      <div class="dc">
+        <div class="dcl">💡 Model Summary &amp; Insight</div>
+        <div class="ins-card">
+          <div class="ins-row"><span>📊</span><span style="color:var(--text2);font-size:12px;font-weight:600;min-width:64px">R²</span><span class="ins-val">0.8939</span><span class="badge hi">High</span></div>
+          <div class="ins-row"><span>📉</span><span style="color:var(--text2);font-size:12px;font-weight:600;min-width:64px">Error (MAE)</span><span class="ins-val">22.0K</span></div>
+          <div class="ins-row" style="margin-bottom:10px"><span>🔁</span><span style="color:var(--text2);font-size:12px;font-weight:600;min-width:64px">Stability</span><span class="ins-val">0.855±0.02</span><span class="badge st">Stable</span></div>
+          <div style="font-size:11px;color:var(--text3);line-height:1.6">💡 Top driver: <strong style="color:var(--text)">VISIT_TYPE_KEY</strong> (48%). Generalises well across CV folds.</div>
+        </div>
+      </div>
+
+      <div class="dc">
+        <div class="dcl">📈 Feature Importances</div>
+        <div class="imp-row"><div class="imp-lbl">VISIT_TYPE_KEY</div><div class="imp-track"><div class="imp-fill" style="width:84%"></div></div><div class="imp-num">0.49</div></div>
+        <div class="imp-row"><div class="imp-lbl">TREATMENT_KEY</div><div class="imp-track"><div class="imp-fill" style="width:46%"></div></div><div class="imp-num">0.27</div></div>
+        <div class="imp-row"><div class="imp-lbl">DIAGNOSIS_KEY</div><div class="imp-track"><div class="imp-fill" style="width:36%"></div></div><div class="imp-num">0.21</div></div>
+        <div class="imp-row"><div class="imp-lbl">BRANCH_KEY</div><div class="imp-track"><div class="imp-fill" style="width:8%"></div></div><div class="imp-num">0.04</div></div>
+        <div class="imp-row"><div class="imp-lbl">PAYMENT_TYPE</div><div class="imp-track"><div class="imp-fill" style="width:3%"></div></div><div class="imp-num">0.02</div></div>
+        <div style="margin-top:10px;font-size:10.5px;color:var(--text3)">Auto-sorted · hover to inspect · exported as PNG with title</div>
+      </div>
+
+      <div class="dc">
+        <div class="dcl">⚡ AI Translation Flows</div>
+        <div class="f3r"><div class="f3i">"Show revenue by branch this quarter"</div><div class="f3a" style="color:var(--purple)">→</div><div class="f3o f3dax">DAX</div></div>
+        <div class="f3r"><div class="f3i">"Top 10 patients by total billing"</div><div class="f3a" style="color:var(--blue)">→</div><div class="f3o f3sql">SQL</div></div>
+        <div class="f3r" style="margin-bottom:0"><div class="f3i" style="background:rgba(139,92,246,0.07);border-color:rgba(139,92,246,0.2);color:#A78BFA;font-family:'DM Mono',monospace;font-size:10.5px">DIVIDE(CALCULATE([Rev], ...)</div><div class="f3a" style="color:var(--green)">→</div><div class="f3o f3sql">SQL</div></div>
+        <div style="margin-top:10px;font-size:10.5px;color:var(--text3);line-height:1.6">All 3 flows use loaded schema · DAX→SQL runs live · inline action buttons in chat responses</div>
+      </div>
+
+      <div class="dc">
+        <div class="dcl">▶️ SQL Query Runner</div>
+        <div class="ct-title">Total Room Charges and Treatment Charges by Month for Year 2025</div>
+        <select class="ct-select" disabled><option>📊 Bar + Line (auto-detected)</option></select>
+        <div class="chart-mini">
+          <div class="cm-bar" style="height:78%"></div>
+          <div class="cm-bar" style="height:82%"></div>
+          <div class="cm-bar" style="height:86%"></div>
+          <div class="cm-bar" style="height:90%"></div>
+          <div class="cm-bar" style="height:94%"></div>
+          <div class="cm-bar" style="height:89%"></div>
+          <div class="cm-bar" style="height:85%"></div>
+        </div>
+        <div class="chart-legend">
+          <div class="cl-item"><div class="cl-bar"></div>Room Charges (bar)</div>
+          <div class="cl-item"><div class="cl-line"></div>Treatment Charges (line)</div>
+        </div>
+      </div>
+
+      <div class="dc">
+        <div class="dcl">📝 Merge &amp; Clean Output</div>
+        <div class="mr n"><span>📊 Measures merged</span><span class="mv p">+47</span></div>
+        <div class="mr n"><span>🔗 Relationships merged</span><span class="mv p">+8</span></div>
+        <div class="mr n"><span>🧹 Unused measures removed</span><span class="mv m">−12</span></div>
+        <div class="mr n"><span>📐 Calc. columns cleaned</span><span class="mv m">−5</span></div>
+        <div class="mr g"><span>✅ merge_summary.txt</span><span style="font-size:10px;opacity:0.7">downloaded</span></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- GUIDED WORKFLOW -->
+<div class="wrap">
+  <div class="section">
+    <div class="sec-label">Guided Workflow</div>
+    <div class="ux-strip">
+
+      <div class="ux-cell">
+        <div class="ux-num">01</div>
+        <div class="ux-title">Start Screen on First Load</div>
+        <div class="ux-desc">No session yet? A clean entry screen prompts: Upload a PBIP or Connect a Database. One action unlocks all modules — no hunting for the right tab.</div>
+        <div class="ux-tag">Upload PBIP · Connect DB</div>
+      </div>
+
+      <div class="ux-cell">
+        <div class="ux-num">02</div>
+        <div class="ux-title">Post-Action Toast Nudges</div>
+        <div class="ux-desc">Every major action fires a contextual toast that tells you what just became available and where to go next. No silent state changes.</div>
+        <div class="toast-demo">
+          <div style="font-size:16px;flex-shrink:0">🔌</div>
+          <div>
+            <div class="td-title">Database connected — PUBLIC</div>
+            <div class="td-msg">12 tables loaded. AI Assistant, DB Validate &amp; ML Studio are ready.</div>
+            <div class="td-action">Ask AI a question →</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ux-cell">
+        <div class="ux-num">03</div>
+        <div class="ux-title">Cross-Module Handoffs</div>
+        <div class="ux-desc">AI responses with SQL or DAX include inline action buttons. One click pastes the code into DB Validate and navigates there. No copy-paste friction.</div>
+        <div style="display:flex;gap:6px;margin-top:12px;align-items:center">
+          <div class="action-btn">▶ Run in DB</div>
+          <div class="action-btn">🧮 Validate</div>
+          <div class="copy-btn-demo">Copy</div>
+        </div>
+        <div style="font-size:10.5px;color:var(--text3);margin-top:8px">Inline in every SQL and DAX code block · same-size uniform buttons</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- FOOTER -->
+<div class="wrap">
+  <div class="footer">
+    <div>
+      <img src="Techwish Logo White.png" alt="Techwish" style="height:34px;object-fit:contain;display:block">
+      <div class="footer-tag">DAX ↔ SQL Intelligence · Live Validation · No-Code ML</div>
+    </div>
+    <div class="pills">
+      <div class="pill">Python 3.8+</div>
+      <div class="pill">scikit-learn</div>
+      <div class="pill">Chart.js</div>
+      <div class="pill">Snowflake</div>
+      <div class="pill">SQL Server</div>
+      <div class="pill">Databricks</div>
+      <div class="pill">Power BI PBIR</div>
+      <div class="pill">Anthropic Claude</div>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('tt-icon').textContent  = isDark ? '☀️' : '🌙';
+  document.getElementById('tt-label').textContent = isDark ? 'Light' : 'Dark';
+  try { localStorage.setItem('tw-theme', isDark ? 'light' : 'dark'); } catch(e){}
+}
+// Restore saved preference
+try {
+  const saved = localStorage.getItem('tw-theme');
+  if (saved && saved !== 'dark') {
+    document.documentElement.setAttribute('data-theme', saved);
+    document.getElementById('tt-icon').textContent  = '☀️';
+    document.getElementById('tt-label').textContent = 'Light';
+  }
+} catch(e){}
+</script>
+</body>
+</html>

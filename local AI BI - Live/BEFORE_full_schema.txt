@@ -1,0 +1,334 @@
+════════════════════════════════════════════════════════════════════════
+  PBI Unified Platform — Retrieval Comparison Test
+  BEFORE — Full Schema (old system)
+  Generated: 2026-04-29 15:58:18
+════════════════════════════════════════════════════════════════════════
+════════════════════════════════════════════════════════════════════════
+  BEFORE — Full Schema (old system)
+  What the LLM receives on EVERY SINGLE TURN, regardless of question
+════════════════════════════════════════════════════════════════════════
+
+  Model:         Hospital_report
+  Tables:        11
+  Columns:       135
+  Measures:      1
+  Relationships: 17
+
+──────────  Cost per turn (schema-only, before chat history)  ──────────
+  System rules:           1,841 chars  ≈    460 tokens
+  Full schema dump:      10,275 chars  ≈  2,568 tokens
+  ─────────────────────────────────────────────────────
+  TOTAL per turn:        12,116 chars  ≈  3,028 tokens
+
+  ⚠  This SAME payload is sent on EVERY turn.
+  ⚠  A 10-question conversation costs 30,280 tokens in schema alone.
+
+───────────────  The full schema text (sent every turn)  ───────────────
+
+## POWER BI MODEL SCHEMA
+**Model:** Hospital_report
+
+### Table: `Dim Appointment Type`
+**Columns:**
+- `Id` (int64)
+- `Appointment Type Id` (int64)
+- `Appointment Name` (string)
+- `Base Charge` (double)
+- `Created Date` (datetime)
+- `Created By` (string)
+- `Updated Date` (datetime)
+- `Updated By` (string)
+
+### Table: `Dim Branch`
+**Columns:**
+- `Id` (int64)
+- `State Id` (int64)
+- `State Name` (string)
+- `City Id` (int64)
+- `City Name` (string)
+- `Branch Id` (int64)
+- `Branch Name` (string)
+- `Longitude` (double)
+- `Latitude` (double)
+- `Created Date` (datetime)
+- `Created By` (string)
+- `Updated Date` (datetime)
+- `Updated By` (string)
+
+### Table: `Dim Date`
+**Columns:**
+- `Id` (int64)
+- `Full Date` (datetime)
+- `Year` (int64)
+- `Quarter` (int64)
+- `Month` (int64)
+- `Day` (int64)
+- `Created Date` (datetime)
+- `Created By` (string)
+- `Updated Date` (datetime)
+- `Updated By` (string)
+- `Month Short` (unknown) [calc] = `FORMAT('Dim Date'[Full Date], "MMM")`
+- `Month Number` (unknown) [calc] = `MONTH('Dim Date'[Full Date])`
+
+### Table: `Dim Diagnosis`
+**Columns:**
+- `Id` (int64)
+- `Diagnosis Id` (int64)
+- `Icd 10 Code` (string)
+- `Diagnosis Name` (string)
+- `Is Chronic` (boolean)
+- `Created Date` (datetime)
+- `Created By` (string)
+- `Updated Date` (datetime)
+- `Updated By` (string)
+
+### Table: `Dim Doctor`
+**Columns:**
+- `Id` (int64)
+- `Doctor Id` (int64)
+- `Doctor Name` (string)
+- `Department Id` (int64)
+- `Department Name` (string)
+- `Created Date` (datetime)
+- `Created By` (string)
+- `Updated Date` (datetime)
+- `Updated By` (string)
+- `Doctor` (unknown) [calc] = `'Dim Doctor'[Id]& " - " &'Dim Doctor'[Doctor Name]`
+- `Email` (string)
+- `Phone` (string)
+- `Reg Number` (string)
+- `Experience Years` (int64)
+- `Credential Level` (string)
+- `Is Active` (boolean)
+- `Is Hod` (boolean)
+
+### Table: `Dim Patient`
+**Columns:**
+- `Id` (int64)
+- `Patient Id` (int64)
+- `First Name` (string)
+- `Date Of Birth` (datetime)
+- `Gender` (string)
+- `Created Date` (datetime)
+- `Created By` (string)
+- `Updated Date` (datetime)
+- `Updated By` (string)
+- `Age Category` (unknown) [calc] = `VAR Age = DATEDIFF('Dim Patient'[Date Of Birth], TODAY(), YEAR) RETURN SWITCH( TRUE(), Age < 13, "Child", Age < 20, "Tee`
+- `Patient` (unknown) [calc] = `'Dim Patient'[Patient Id]& " - " &'Dim Patient'[First Name]`
+- `Phone` (string)
+- `Email` (string)
+- `Address` (string)
+**Measures:**
+- `[PatientCard]`
+  ```dax
+  VAR SelectedPatient = SELECTEDVALUE('Dim Patient'[Id])
+			
+			VAR DefaultPatient = 
+			    TOPN(1, 'Dim Patient', 
+			        CALCULATE(SUM('Fact Billing'[Total Amount])), 
+			        DESC)
+			
+			VAR ResolvedID = 
+			    IF(
+			        ISBLANK(SelectedPatient),
+			        MAXX(DefaultPatient, 'Dim Patient'[Id]),
+			        SelectedPatient
+			    )
+			
+			VAR PatientName   = CALCULATE(SELECTEDVALUE('Dim Patient'[First Name]), 'Dim Patient'[Id] = ResolvedID)
+			VAR PatientID     = ResolvedID
+			VAR DOB           = CALCULATE(SELECTEDVALUE('Dim Patient'[Date Of Birth]), 'Dim Patient'[Id] = ResolvedID)
+			VAR PhoneNumber   = CALCULATE(SELECTEDVALUE('Dim Patient'[Phone]), 'Dim Patient'[Id] = ResolvedID)
+			VAR Age           = DATEDIFF(DOB, TODAY(), YEAR)
+			
+			-- Convert F/M to Female/Male
+			VAR RawGender = CALCULATE(SELECTEDVALUE('Dim Patient'[Gender]), 'Dim Patient'[Id] = ResolvedID)
+			VAR Gender = 
+			    SWITCH(
+			        TRUE(),
+			        UPPER(TRIM(RawGender)) = "F", "Female",
+			        UPPER(TRIM(RawGender)) = "M", "Male",
+			        "Other"
+			    )
+			
+			VAR TotalVisits   = CALCULATE(COUNTROWS('Fact Visit'), 'Dim Patient'[Id] = ResolvedID)
+			VAR TotalBill     = CALCULATE(SUM('Fact Billing'[Total Amount]), 'Dim Patient'[Id] = ResolvedID)
+			VAR OverAllRating = ROUND(CALCULATE(AVERAGE('Fact Visit'[Rating]), 'Dim Patient'[Id] = ResolvedID), 1)
+			
+			VAR FirstVisitInt = CALCULATE(MIN('Fact Visit'[Date Key]), 'Dim Patient'[Id] = ResolvedID)
+			VAR LastVisitInt  = CALCULATE(MAX('Fact Visit'[Date Key]), 'Dim Patient'[Id] = ResolvedID)
+			VAR FirstVisit    = DATE(INT(FirstVisitInt / 10000), INT(MOD(FirstVisitInt, 10000) / 100), MOD(FirstVisitInt, 100))
+			VAR LastVisit     = DATE(INT(LastVisitInt / 10000),  INT(MOD(LastVisitInt, 10000) / 100),  MOD(LastVisitInt, 100))
+			
+			VAR ProfilePic = 
+			    SWITCH(
+			        TRUE(),
+			        Gender = "Female" && Age < 18,  
+			            "https://cdn-icons-png.flaticon.com/512/9159/9159775.png",
+			        Gender = "Female" && Age <= 60, 
+			            "https://cdn-icons-png.flaticon.com/512/6997/6997662.png",
+			        Gender = "Female" && Age > 60,  
+			            "https://cdn-icons-png.flaticon.com/512/4322/4322997.png",
+			        Gender = "Male" && Age < 18,  
+			            "https://cdn-icons-png.flaticon.com/512/9159/9159757.png",
+			        Gender = "Male" && Age > 60,  
+			            "https://cdn-icons-png.flaticon.com/512/6998/6998068.png",
+			        "https://cdn-icons-png.flaticon.com/512/4140/4140039.png"
+			    )
+			
+			RETURN
+			"<div style='font-family:Segoe UI; padding:24px; background:#eaf6fb; 
+			             border-radius:12px; max-width:320px; text-align:center;'>
+			
+			  <img src='" & ProfilePic & "' 
+			       style='width:80px; height:80px; border-radius:50%; 
+			              border:3px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,0.15);
+			              margin-bottom:8px;'/>
+			
+			  <h2 style='margin:4px 0 16px;'>" & PatientName & "</h2>
+			
+			  <table width='100%' style='border-collapse:collapse; font-size:14px; text-align:left;'>
+			        <tr><td style='padding:6px 0; color:#000000;'>Patient ID</td>
+			        <td align='right'>" & PatientID & "</td></tr>
+			      <tr><td style='padding:6px 0; color:#000000;'>Phone Number</td>
+			        <td align='right'>" & PhoneNumber & "</td></tr>
+			    <tr><td style='padding:6px 0; color:#000000;'>Age</td>
+			        <td align='right'>" & Age & " years</td></tr>
+			    <tr><td style='padding:6px 0; color:#000000;'>Gender</td>
+			        <td align='right'>" & Gender & "</td></tr>
+			    <tr><td style='padding:6px 0; color:#000000;'>First Visit</td>
+			        <td align='right'>" & FORMAT(FirstVisit, "DD-MM-YYYY") & "</td></tr>
+			    <tr><td style='padding:6px 0; color:#000000;'>Last Visit</td>
+			        <td align='right'>" & FORMAT(LastVisit, "DD-MM-YYYY") & "</td></tr>
+			    <tr><td style='padding:6px 0; color:#000000;'>Total Visits</td>
+			        <td align='right'>" & TotalVisits & "</td></tr>
+			    <tr><td style='padding:6px 0; color:#000000;'>Rating Given By Patient</td>
+			       <td align='right'>" & 
+			       IF(
+			          ISBLANK(OverAllRating),
+			           "No Rating ",
+			           "⭐ " & OverAllRating & " / 5"
+			          ) & 
+			         "</td> 
+			
+			    <tr style='border-top:1px solid #ccc;'>
+			        <td style='padding:8px 0; font-weight:bold;'>Life Time Value</td>
+			        <td align='right' style='font-weight:bold;'>$" 
+			        & FORMAT(TotalBill, "#,##0.00") & "</td></tr>
+			  </table>
+			</div>"
+  ```
+
+### Table: `Dim Payment Type`
+**Columns:**
+- `Id` (int64)
+- `Payment Type Id` (int64)
+- `Payment Type Name` (string)
+- `Created Date` (datetime)
+- `Created By` (string)
+- `Updated Date` (datetime)
+- `Updated By` (string)
+
+### Table: `Dim Treatment`
+**Columns:**
+- `Id` (int64)
+- `Treatment Id` (int64)
+- `Treatment Name` (string)
+- `Base Charge` (double)
+- `Created Date` (datetime)
+- `Created By` (string)
+- `Updated Date` (datetime)
+- `Updated By` (string)
+- `Is Major Surgery` (boolean)
+- `Requires Icu` (boolean)
+- `Requires Ot` (boolean)
+
+### Table: `Dim Visit Type`
+**Columns:**
+- `Id` (int64)
+- `Visit Type Id` (int64)
+- `Visit Type Name` (string)
+- `Created Date` (datetime)
+- `Created By` (string)
+- `Updated Date` (datetime)
+- `Updated By` (string)
+
+### Table: `Fact Billing`
+**Columns:**
+- `Id` (int64)
+- `Date Key` (int64)
+- `Doctor Key` (int64)
+- `Payment Type Key` (int64)
+- `Visit Type Key` (int64)
+- `Branch Key` (int64)
+- `Patient Key` (int64)
+- `Treatment Key` (int64)
+- `Treatment Charges` (double)
+- `Room Charges` (double)
+- `Appointment Charges` (double)
+- `Radiology Charges` (double)
+- `Pharmacy Charges` (double)
+- `Total Amount` (double)
+- `Created Date` (datetime)
+- `Created By` (string)
+- `Updated Date` (datetime)
+- `Updated By` (string)
+- `Profit` (unknown) [calc] = `VAR AppointmentCost = 'Fact Billing'[Appointment Charges] * 0.30 			VAR TreatmentCost   = 'Fact Billing'[Treatment Char`
+- `Profit %` (unknown) [calc] = `DIVIDE( 'Fact Billing'[Profit], 'Fact Billing'[Total Amount] )`
+- `Diagnosis Key` (int64)
+
+### Table: `Fact Visit`
+**Columns:**
+- `Id` (int64)
+- `Date Key` (int64)
+- `Visit Type Key` (int64)
+- `Doctor Key` (int64)
+- `Patient Key` (int64)
+- `Appointment Type Key` (int64)
+- `Branch Key` (int64)
+- `Treatment Key` (int64)
+- `Diagnosis Key` (int64)
+- `Discharge Key` (int64)
+- `Rating` (int64)
+- `Created Date` (datetime)
+- `Created By` (string)
+- `Updated Date` (datetime)
+- `Updated By` (string)
+- `Date` (unknown) [calc] = `VAR _Year = VALUE(LEFT('Fact Visit'[Date Key],4)) VAR _Month = VALUE(MID('Fact Visit'[Date Key],5,2)) VAR _Day = VALUE(R`
+
+### Relationships
+- `Fact Visit[Appointment Type Key]` → `Dim Appointment Type[Appointment Type Id]`
+- `Fact Billing[Branch Key]` → `Dim Branch[Branch Id]`
+- `Fact Visit[Branch Key]` → `Dim Branch[Branch Id]`
+- `Fact Visit[Diagnosis Key]` → `Dim Diagnosis[Diagnosis Id]`
+- `Fact Billing[Doctor Key]` → `Dim Doctor[Doctor Id]`
+- `Fact Visit[Doctor Key]` → `Dim Doctor[Doctor Id]`
+- `Fact Billing[Payment Type Key]` → `Dim Payment Type[Payment Type Id]`
+- `Fact Billing[Patient Key]` → `Dim Patient[Patient Id]`
+- `Fact Visit[Patient Key]` → `Dim Patient[Patient Id]`
+- `Fact Billing[Visit Type Key]` → `Dim Visit Type[Visit Type Id]`
+- `Fact Visit[Visit Type Key]` → `Dim Visit Type[Visit Type Id]`
+- `Fact Billing[Treatment Key]` → `Dim Treatment[Treatment Id]`
+- `Fact Visit[Treatment Key]` → `Dim Treatment[Treatment Id]`
+- `Fact Billing[Date Key]` → `Dim Date[Id]`
+- `Fact Visit[Date Key]` → `Dim Date[Id]`
+- `Fact Visit[Discharge Key]` → `Dim Date[Id]` *(INACTIVE)*
+- `Fact Billing[Diagnosis Key]` → `Dim Diagnosis[Diagnosis Id]`
+
+*Schema summary: 11 tables, 135 columns, 1 measures (1 with full DAX included).*
+
+────────  Questions tested (same schema sent for all of these)  ────────
+
+  Q01: Write a Year-over-Year revenue measure
+  Q02: Write a Month-to-Date (MTD) billing amount measure
+  Q03: Show all tables in the model
+  Q04: What measures do I have?
+  Q05: How are Fact Billing and Dim Patient related?
+  Q06: Write a measure that counts distinct patients seen this month
+  Q07: Explain the Fact Visit table — what columns does it have?
+  Q08: Write a running total of billing amount over time
+  Q09: What is the relationship between Fact Visit and Dim Doctor?
+  Q10: Write a % of total visits by branch measure
+
+  → The LLM receives the exact same 40–60k char schema for each question.
+  → It has to find the relevant needle in the haystack every time.
